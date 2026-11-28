@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Laptop Bazar BD  Admin </title>
+  <title>Laptop Bazar BD Admin</title>
   <meta name="description" content="Laptop Bazar BD সম্পূর্ণ ই-কমার্স ও মাল্টি-ভেন্ডর অ্যাডমিন কন্ট্রোল প্যানেল" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0F172A" />
@@ -72,7 +72,7 @@
     /* ==========================================================================
        LAPTOP BAZAR BD — ADMIN PANEL (Standalone Single HTML + Live Firebase Sync)
     ========================================================================== */
-   const firebaseConfig = {
+    const firebaseConfig = {
   apiKey: "AIzaSyD7JBLrY6gFxHJrMwUuFjPTefV7nto4X7E",
   authDomain: "money-case-a8074.firebaseapp.com",
   databaseURL: "https://money-case-a8074-default-rtdb.firebaseio.com",
@@ -110,9 +110,9 @@
     ];
 
     const DEFAULT_BANNERS = [
-      { id: 'ban-1', titleBn: 'প্রিমিয়াম ল্যাপটপ কালেকশন ২০২৬', titleEn: 'Premium Laptop Collection 2026', subtitleBn: 'মাত্র ১৩% অ্যাডভান্সে অর্ডার করুন • সারাদেশে ক্যাশ অন ডেলিভারি', subtitleEn: 'Order with 13% Advance • Nationwide COD', imageUrl: '/images/hero-laptop.jpg', targetCategory: 'Laptop', order: 1, isActive: true },
-      { id: 'ban-2', titleBn: 'গেমিং ও প্রফেশনাল ওয়ার্কস্টেশন', titleEn: 'Gaming & Pro Workstations', subtitleBn: 'সেরা দামে RTX সিরিজের ল্যাপটপ ও ডেস্কটপ', subtitleEn: 'Best prices on RTX Gaming Laptops', imageUrl: '/images/hero-gaming.jpg', targetCategory: 'Computer', order: 2, isActive: true },
-      { id: 'ban-3', titleBn: 'ব্যবহৃত ফ্রেশ বিজনেস ল্যাপটপ মেলা', titleEn: 'Grade-A Used Business Laptops', subtitleBn: 'ThinkPad, EliteBook ও MacBook প্রফেশনাল গ্রেড', subtitleEn: 'ThinkPad, EliteBook & MacBook', imageUrl: '/images/prod-business.jpg', targetCategory: 'Laptop', order: 3, isActive: true }
+      { id: 'ban-1', titleBn: 'প্রিমিয়াম ল্যাপটপ কালেকশন ২০২৬', titleEn: 'Premium Laptop Collection 2026', subtitleBn: 'মাত্র ১৩% অ্যাডভান্সে অর্ডার করুন • সারাদেশে ক্যাশ অন ডেলিভারি', subtitleEn: 'Order with 13% Advance • Nationwide COD', imageUrl: 'https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/thumbnail.webp', targetCategory: 'Laptop', order: 1, isActive: true },
+      { id: 'ban-2', titleBn: 'গেমিং ও প্রফেশনাল ওয়ার্কস্টেশন', titleEn: 'Gaming & Pro Workstations', subtitleBn: 'সেরা দামে RTX সিরিজের ল্যাপটপ ও ডেস্কটপ', subtitleEn: 'Best prices on RTX Gaming Laptops', imageUrl: 'https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/thumbnail.webp', targetCategory: 'Computer', order: 2, isActive: true },
+      { id: 'ban-3', titleBn: 'ব্যবহৃত ফ্রেশ বিজনেস ল্যাপটপ মেলা', titleEn: 'Grade-A Used Business Laptops', subtitleBn: 'ThinkPad, EliteBook ও MacBook প্রফেশনাল গ্রেড', subtitleEn: 'ThinkPad, EliteBook & MacBook', imageUrl: 'https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/thumbnail.webp', targetCategory: 'Laptop', order: 3, isActive: true }
     ];
 
     const DEFAULT_SECTIONS = [
@@ -180,9 +180,20 @@
       seoConfig: {
         metaTitle: 'Laptop Bazar BD | বাংলাদেশের বিশ্বস্ত ল্যাপটপ ও টেক মার্কেটপ্লেস',
         metaDescription: 'নতুন, ব্যবহৃত ও রিফার্বিশড ল্যাপটপ কিনুন সেরা দামে। ১৩% অ্যাডভান্স ও ক্যাশ অন ডেলিভারি সুবিধা।',
-        ogImage: '/images/hero-laptop.jpg'
+        ogImage: 'https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/thumbnail.webp'
       },
-      mysteryBox: DEFAULT_MYSTERY_BOX
+      mysteryBox: DEFAULT_MYSTERY_BOX,
+      aiSalesConfig: {
+        enabled: true,
+        agentName: 'তানভীর',
+        agentRole: 'পার্সোনাল শপিং কনসালট্যান্ট',
+        salesStyle: 'persuasive_friendly',
+        priorityPitch: 'নতুন ও ব্যবহৃত সব ক্যাটাগরির প্রোডাক্ট, ১৩% অ্যাডভান্স/COD সুবিধা এবং সক্রিয় কুপন কৌশলে তুলে ধরবে।',
+        personalizeByBehavior: true,
+        allowInChatOrder: true,
+        autoSuggestCoupon: true,
+        apiBaseUrl: ''
+      }
     };
 
     const DEFAULT_COUPONS = [
@@ -190,16 +201,41 @@
       { id: 'cpn-welcome200', code: 'WELCOME200', type: 'flat', value: 200, minOrderAmount: 2000, maxDiscount: 200, usageLimit: 1000, usedCount: 38, applicableCategory: 'all', isActive: true }
     ];
 
+    const READY_PRODUCT_IMAGES = [
+      { label: 'MacBook Pro', url: 'https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/thumbnail.webp' },
+      { label: 'Dell XPS 13', url: 'https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/thumbnail.webp' },
+      { label: 'Lenovo Yoga', url: 'https://cdn.dummyjson.com/product-images/laptops/lenovo-yoga-920/thumbnail.webp' },
+      { label: 'Huawei MateBook', url: 'https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/thumbnail.webp' },
+      { label: 'ASUS Zenbook', url: 'https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/thumbnail.webp' },
+      { label: 'iPhone X', url: 'https://cdn.dummyjson.com/product-images/smartphones/iphone-x/thumbnail.webp' },
+      { label: 'Galaxy S10', url: 'https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s10/thumbnail.webp' },
+      { label: 'iPad Mini', url: 'https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/thumbnail.webp' },
+      { label: 'Galaxy Tab S8', url: 'https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/thumbnail.webp' },
+      { label: 'AirPods', url: 'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/thumbnail.webp' },
+      { label: 'AirPods Max', url: 'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/thumbnail.webp' },
+      { label: 'Smart Watch', url: 'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/thumbnail.webp' },
+      { label: 'Wireless Charger', url: 'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpower-wireless-charger/thumbnail.webp' },
+      { label: 'HomePod Speaker', url: 'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/thumbnail.webp' }
+    ];
+
+    function sanitizeLegacyImgUrl(url, fallbackIdx = 0) {
+      const s = String(url || '').trim();
+      if (!s || s.startsWith('/images/')) {
+        return READY_PRODUCT_IMAGES[fallbackIdx % 5].url;
+      }
+      return s;
+    }
+
     /* Unified IDs matching user.html 1:1 so edits/deletes/stock sync cleanly */
     const DEFAULT_PRODUCTS = [
-      { id: 'prod-hp-elitebook-845-g8', name: 'HP EliteBook 845 G8 Ryzen 5 Pro 5650U 16GB RAM 512GB NVMe SSD 14" FHD Laptop', brand: 'HP', model: 'EliteBook 845 G8', category: 'Laptop', price: 44500, oldPrice: 52000, condition: 'Used', stock: 12, lowStockThreshold: 4, sku: 'LBB-EB845G8', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['/images/prod-business.jpg', '/images/prod-ultrabook.jpg'], shortDesc: 'প্রিমিয়াম মেটাল বডি বিজনেস ল্যাপটপ, AMD Ryzen 5 PRO প্রসেসর ও ১৬জিবি DDR4 র‍্যাম।', warranty: '১৫ দিনের রিপ্লেসমেন্ট + ১ বছরের সার্ভিস ওয়ারেন্টি', rating: 4.9, sellerCount: 7, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, usedGrading: { grade: 'A+ Mint', batteryHealth: '88% Original (5+ Hrs)', physicalCondition: 'A+ Mint (9.5/10)', displayCondition: '100% Fresh FHD IPS', keyboardCondition: 'Backlit 100% Working', testingReport: '32-Point QC Passed', qcReport: '32-Point QC Passed' }, variants: [{ id: 'v-16-512', label: '16GB RAM / 512GB SSD', price: 44500, stock: 12, sku: 'LBB-EB845G8-16' }, { id: 'v-32-1tb', label: '32GB RAM / 1TB SSD', price: 51500, stock: 5, sku: 'LBB-EB845G8-32' }], specs: { Processor: 'AMD Ryzen 5 PRO 5650U', RAM: '16GB DDR4', SSD: '512GB NVMe', Display: '14" FHD IPS', Graphics: 'AMD Radeon', Warranty: '15 Days Replacement + 1 Yr Service' }, createdAt: 1730000008000 },
-      { id: 'prod-dell-latitude-5420', name: 'Dell Latitude 5420 Core i5 11th Gen 16GB RAM 512GB NVMe SSD 14" FHD Business Laptop', brand: 'Dell', model: 'Latitude 5420', category: 'Laptop', price: 41900, oldPrice: 48500, condition: 'Used', stock: 10, lowStockThreshold: 4, sku: 'LBB-DL5420', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['/images/prod-ultrabook.jpg', '/images/prod-business.jpg'], shortDesc: '১১তম জেন Intel Core i5 প্রসেসরসহ কর্পোরেট গ্রেড Dell Latitude।', warranty: '১৫ দিনের রিপ্লেসমেন্ট + ১ বছরের সার্ভিস ওয়ারেন্টি', rating: 4.8, sellerCount: 6, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, usedGrading: { grade: 'A+ Fresh', batteryHealth: '85% Original', physicalCondition: 'A+ Clean', displayCondition: '100% Fresh FHD', keyboardCondition: 'Backlit 100% Working', testingReport: '32-Point QC Passed', qcReport: '32-Point QC Passed' }, variants: [{ id: 'v-16-512', label: '16GB RAM / 512GB SSD', price: 41900, stock: 10, sku: 'LBB-DL5420-16' }, { id: 'v-8-256', label: '8GB RAM / 256GB SSD', price: 37500, stock: 6, sku: 'LBB-DL5420-8' }], specs: { Processor: 'Intel Core i5-1145G7', RAM: '16GB DDR4', SSD: '512GB NVMe', Display: '14" FHD Anti-Glare', Graphics: 'Intel Iris Xe', Warranty: '15 Days Replacement + 1 Yr Service' }, createdAt: 1730000007000 },
-      { id: 'prod-lenovo-thinkpad-t14', name: 'Lenovo ThinkPad T14 Gen 2 Core i5 11th Gen 16GB RAM 512GB SSD 14" FHD Laptop', brand: 'Lenovo', model: 'ThinkPad T14 Gen 2', category: 'Laptop', price: 46500, oldPrice: 54000, condition: 'Used', stock: 9, lowStockThreshold: 3, sku: 'LBB-TPT14G2', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['/images/prod-business.jpg', '/images/hero-laptop.jpg'], shortDesc: 'মিলিটারি-গ্রেড ডিউরেবিলিটি, ক্লাস-লিডিং ThinkPad কিবোর্ড ও Thunderbolt 4।', warranty: '১৫ দিনের রিপ্লেসমেন্ট + ১ বছরের সার্ভিস ওয়ারেন্টি', rating: 4.9, sellerCount: 8, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, usedGrading: { grade: 'A+ Matte', batteryHealth: '90% Original', physicalCondition: 'Grade A+ Matte Black', displayCondition: '100% Fresh IPS', keyboardCondition: 'ThinkPad Backlit 10/10', testingReport: '32-Point QC Passed', qcReport: '32-Point QC Passed' }, variants: [{ id: 'v-16-512', label: '16GB / 512GB SSD', price: 46500, stock: 9, sku: 'LBB-TPT14G2-16' }], specs: { Processor: 'Intel Core i5-1135G7', RAM: '16GB DDR4', SSD: '512GB NVMe', Display: '14" FHD IPS', Graphics: 'Intel Iris Xe', Warranty: '15 Days Replacement + 1 Yr Service' }, createdAt: 1730000006000 },
-      { id: 'prod-hp-probook-440-g9', name: 'HP ProBook 440 G9 Core i5 12th Gen 16GB RAM 512GB SSD 14" FHD Laptop', brand: 'HP', model: 'ProBook 440 G9', category: 'Laptop', price: 62500, oldPrice: 69900, condition: 'Refurbished', stock: 7, lowStockThreshold: 3, sku: 'LBB-PB440G9', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['/images/prod-ultrabook.jpg', '/images/hero-laptop.jpg'], shortDesc: '১২তম জেনারেশন Alder Lake প্রসেসরযুক্ত রিফার্বিশড ProBook 440 G9।', warranty: '৩০ দিনের রিপ্লেসমেন্ট + ১ বছরের সার্ভিস ওয়ারেন্টি', rating: 4.8, sellerCount: 5, isHot: false, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, usedGrading: { grade: 'Certified Refurb A+', batteryHealth: '94% Like-New', physicalCondition: 'Open-Box Mint', displayCondition: 'FHD IPS Crisp', keyboardCondition: 'Spill-Resistant Backlit', testingReport: 'Manufacturer Refurb Checked', qcReport: 'Manufacturer Refurb Checked' }, variants: [{ id: 'v-16-512', label: '16GB / 512GB SSD', price: 62500, stock: 7, sku: 'LBB-PB440G9-16' }], specs: { Processor: 'Intel Core i5-1235U', RAM: '16GB DDR4', SSD: '512GB NVMe', Display: '14" FHD IPS', Graphics: 'Intel Iris Xe', Warranty: '30 Days Replacement + 1 Yr Service' }, createdAt: 1730000005000 },
-      { id: 'prod-macbook-air-m1', name: 'Apple MacBook Air M1 8GB Unified RAM 256GB SSD 13.3" Retina Display Space Gray', brand: 'Apple', model: 'MacBook Air M1', category: 'Laptop', price: 82500, oldPrice: 92000, condition: 'Used', stock: 6, lowStockThreshold: 2, sku: 'LBB-MBAM1', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['/images/prod-ultrabook.jpg', '/images/prod-business.jpg'], shortDesc: 'সুপার ফাস্ট Apple M1 চিপ, ১৫+ ঘণ্টা ব্যাটারি ব্যাকআপ ও Retina ডিসপ্লে।', warranty: '১৫ দিনের রিপ্লেসমেন্ট + ১ বছরের সার্ভিস ওয়ারেন্টি', rating: 4.9, sellerCount: 6, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, usedGrading: { grade: 'Apple Mint A+', batteryHealth: '92% (Cycle Count < 110)', physicalCondition: '9.8/10 Scratchless', displayCondition: 'True Tone Retina 10/10', keyboardCondition: 'Magic Keyboard 10/10', testingReport: 'Apple Diagnostics Passed', qcReport: 'Apple Diagnostics Passed' }, variants: [{ id: 'v-8-256', label: '8GB / 256GB Space Gray', price: 82500, stock: 6, sku: 'LBB-MBAM1-256' }], specs: { Processor: 'Apple M1 (8-Core)', RAM: '8GB Unified', SSD: '256GB NVMe', Display: '13.3" Retina', Graphics: '7-Core GPU', Warranty: '15 Days Replacement + 1 Yr Service' }, createdAt: 1730000004000 },
-      { id: 'prod-asus-vivobook-15', name: 'ASUS VivoBook 15 Core i5 12th Gen 8GB RAM 512GB NVMe SSD 15.6" FHD Laptop', brand: 'ASUS', model: 'VivoBook 15 X1502', category: 'Laptop', price: 58900, oldPrice: 64500, condition: 'New', stock: 14, lowStockThreshold: 4, sku: 'LBB-ASVB15', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['/images/hero-laptop.jpg', '/images/prod-ultrabook.jpg'], shortDesc: 'অফিসিয়াল ব্র্যান্ড-নিউ ASUS VivoBook 15 ইনটেল ১২তম জেন প্রসেসর।', warranty: '২ বছরের অফিশিয়াল ব্র্যান্ড ওয়ারেন্টি', rating: 4.7, sellerCount: 5, isHot: false, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, variants: [{ id: 'v-8-512', label: '8GB / 512GB Quiet Blue', price: 58900, stock: 14, sku: 'LBB-ASVB15-512' }], specs: { Processor: 'Intel Core i5-1235U', RAM: '8GB DDR4', SSD: '512GB NVMe', Display: '15.6" FHD', Graphics: 'Intel Iris Xe', Warranty: '2 Years Official Warranty' }, createdAt: 1730000003000 },
-      { id: 'prod-lenovo-ideapad-slim-3', name: 'Lenovo IdeaPad Slim 3 Ryzen 5 7520U 8GB LPDDR5 512GB SSD 15.6" FHD Laptop', brand: 'Lenovo', model: 'IdeaPad Slim 3', category: 'Laptop', price: 54500, oldPrice: 59900, condition: 'New', stock: 11, lowStockThreshold: 4, sku: 'LBB-LIPS3', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['/images/hero-laptop.jpg', '/images/prod-business.jpg'], shortDesc: 'ছাত্র-ছাত্রী ও ফ্রিল্যান্সিং কাজের জন্য হালকা ও শক্তিশালী Lenovo IdeaPad Slim 3।', warranty: '২ বছরের অফিশিয়াল ব্র্যান্ড ওয়ারেন্টি', rating: 4.8, sellerCount: 4, isHot: false, isPopular: true, isFeatured: false, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, variants: [{ id: 'v-8-512', label: '8GB / 512GB Arctic Grey', price: 54500, stock: 11, sku: 'LBB-LIPS3-512' }], specs: { Processor: 'AMD Ryzen 5 7520U', RAM: '8GB LPDDR5', SSD: '512GB NVMe', Display: '15.6" FHD', Graphics: 'Radeon 610M', Warranty: '2 Years Official Warranty' }, createdAt: 1730000002000 },
-      { id: 'prod-acer-aspire-5', name: 'Acer Aspire 5 Core i5 13th Gen 16GB RAM 512GB SSD 15.6" FHD Laptop', brand: 'Acer', model: 'Aspire 5 A515-58P', category: 'Laptop', price: 66900, oldPrice: 73500, condition: 'New', stock: 8, lowStockThreshold: 3, sku: 'LBB-ACA5', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['/images/hero-gaming.jpg', '/images/hero-laptop.jpg'], shortDesc: '১৩তম জেন Intel Core i5 ও ১৬জিবি DDR5 র‍্যামযুক্ত লেটেস্ট Acer Aspire 5।', warranty: '২ বছরের অফিশিয়াল ব্র্যান্ড ওয়ারেন্টি', rating: 4.8, sellerCount: 5, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, variants: [{ id: 'v-16-512', label: '16GB / 512GB Steel Gray', price: 66900, stock: 8, sku: 'LBB-ACA5-512' }], specs: { Processor: 'Intel Core i5-1335U', RAM: '16GB LPDDR5', SSD: '512GB NVMe', Display: '15.6" FHD IPS', Graphics: 'Intel Iris Xe', Warranty: '2 Years Official Warranty' }, createdAt: 1730000001000 }
+      { id: 'prod-hp-elitebook-845-g8', name: 'HP EliteBook 845 G8 Ryzen 5 Pro 5650U 16GB RAM 512GB NVMe SSD 14" FHD Laptop', brand: 'HP', model: 'EliteBook 845 G8', category: 'Laptop', price: 44500, oldPrice: 52000, condition: 'Used', stock: 12, lowStockThreshold: 4, sku: 'LBB-EB845G8', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/thumbnail.webp', 'https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/thumbnail.webp'], shortDesc: 'প্রিমিয়াম মেটাল বডি বিজনেস ল্যাপটপ, AMD Ryzen 5 PRO প্রসেসর ও ১৬জিবি DDR4 র‍্যাম।', warranty: '১৫ দিনের রিপ্লেসমেন্ট + ১ বছরের সার্ভিস ওয়ারেন্টি', rating: 4.9, sellerCount: 7, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, usedGrading: { grade: 'A+ Mint', batteryHealth: '88% Original (5+ Hrs)', physicalCondition: 'A+ Mint (9.5/10)', displayCondition: '100% Fresh FHD IPS', keyboardCondition: 'Backlit 100% Working', testingReport: '32-Point QC Passed', qcReport: '32-Point QC Passed' }, variants: [{ id: 'v-16-512', label: '16GB RAM / 512GB SSD', price: 44500, stock: 12, sku: 'LBB-EB845G8-16' }, { id: 'v-32-1tb', label: '32GB RAM / 1TB SSD', price: 51500, stock: 5, sku: 'LBB-EB845G8-32' }], specs: { Processor: 'AMD Ryzen 5 PRO 5650U', RAM: '16GB DDR4', SSD: '512GB NVMe', Display: '14" FHD IPS', Graphics: 'AMD Radeon', Warranty: '15 Days Replacement + 1 Yr Service' }, createdAt: 1730000008000 },
+      { id: 'prod-dell-latitude-5420', name: 'Dell Latitude 5420 Core i5 11th Gen 16GB RAM 512GB NVMe SSD 14" FHD Business Laptop', brand: 'Dell', model: 'Latitude 5420', category: 'Laptop', price: 41900, oldPrice: 48500, condition: 'Used', stock: 10, lowStockThreshold: 4, sku: 'LBB-DL5420', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/thumbnail.webp', 'https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/thumbnail.webp'], shortDesc: '১১তম জেন Intel Core i5 প্রসেসরসহ কর্পোরেট গ্রেড Dell Latitude।', warranty: '১৫ দিনের রিপ্লেসমেন্ট + ১ বছরের সার্ভিস ওয়ারেন্টি', rating: 4.8, sellerCount: 6, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, usedGrading: { grade: 'A+ Fresh', batteryHealth: '85% Original', physicalCondition: 'A+ Clean', displayCondition: '100% Fresh FHD', keyboardCondition: 'Backlit 100% Working', testingReport: '32-Point QC Passed', qcReport: '32-Point QC Passed' }, variants: [{ id: 'v-16-512', label: '16GB RAM / 512GB SSD', price: 41900, stock: 10, sku: 'LBB-DL5420-16' }, { id: 'v-8-256', label: '8GB RAM / 256GB SSD', price: 37500, stock: 6, sku: 'LBB-DL5420-8' }], specs: { Processor: 'Intel Core i5-1145G7', RAM: '16GB DDR4', SSD: '512GB NVMe', Display: '14" FHD Anti-Glare', Graphics: 'Intel Iris Xe', Warranty: '15 Days Replacement + 1 Yr Service' }, createdAt: 1730000007000 },
+      { id: 'prod-lenovo-thinkpad-t14', name: 'Lenovo ThinkPad T14 Gen 2 Core i5 11th Gen 16GB RAM 512GB SSD 14" FHD Laptop', brand: 'Lenovo', model: 'ThinkPad T14 Gen 2', category: 'Laptop', price: 46500, oldPrice: 54000, condition: 'Used', stock: 9, lowStockThreshold: 3, sku: 'LBB-TPT14G2', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/laptops/lenovo-yoga-920/thumbnail.webp', 'https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/thumbnail.webp'], shortDesc: 'মিলিটারি-গ্রেড ডিউরেবিলিটি, ক্লাস-লিডিং ThinkPad কিবোর্ড ও Thunderbolt 4।', warranty: '১৫ দিনের রিপ্লেসমেন্ট + ১ বছরের সার্ভিস ওয়ারেন্টি', rating: 4.9, sellerCount: 8, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, usedGrading: { grade: 'A+ Matte', batteryHealth: '90% Original', physicalCondition: 'Grade A+ Matte Black', displayCondition: '100% Fresh IPS', keyboardCondition: 'ThinkPad Backlit 10/10', testingReport: '32-Point QC Passed', qcReport: '32-Point QC Passed' }, variants: [{ id: 'v-16-512', label: '16GB / 512GB SSD', price: 46500, stock: 9, sku: 'LBB-TPT14G2-16' }], specs: { Processor: 'Intel Core i5-1135G7', RAM: '16GB DDR4', SSD: '512GB NVMe', Display: '14" FHD IPS', Graphics: 'Intel Iris Xe', Warranty: '15 Days Replacement + 1 Yr Service' }, createdAt: 1730000006000 },
+      { id: 'prod-hp-probook-440-g9', name: 'HP ProBook 440 G9 Core i5 12th Gen 16GB RAM 512GB SSD 14" FHD Laptop', brand: 'HP', model: 'ProBook 440 G9', category: 'Laptop', price: 62500, oldPrice: 69900, condition: 'Refurbished', stock: 7, lowStockThreshold: 3, sku: 'LBB-PB440G9', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/thumbnail.webp', 'https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/thumbnail.webp'], shortDesc: '১২তম জেনারেশন Alder Lake প্রসেসরযুক্ত রিফার্বিশড ProBook 440 G9।', warranty: '৩০ দিনের রিপ্লেসমেন্ট + ১ বছরের সার্ভিস ওয়ারেন্টি', rating: 4.8, sellerCount: 5, isHot: false, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, usedGrading: { grade: 'Certified Refurb A+', batteryHealth: '94% Like-New', physicalCondition: 'Open-Box Mint', displayCondition: 'FHD IPS Crisp', keyboardCondition: 'Spill-Resistant Backlit', testingReport: 'Manufacturer Refurb Checked', qcReport: 'Manufacturer Refurb Checked' }, variants: [{ id: 'v-16-512', label: '16GB / 512GB SSD', price: 62500, stock: 7, sku: 'LBB-PB440G9-16' }], specs: { Processor: 'Intel Core i5-1235U', RAM: '16GB DDR4', SSD: '512GB NVMe', Display: '14" FHD IPS', Graphics: 'Intel Iris Xe', Warranty: '30 Days Replacement + 1 Yr Service' }, createdAt: 1730000005000 },
+      { id: 'prod-macbook-air-m1', name: 'Apple MacBook Air M1 8GB Unified RAM 256GB SSD 13.3" Retina Display Space Gray', brand: 'Apple', model: 'MacBook Air M1', category: 'Laptop', price: 82500, oldPrice: 92000, condition: 'Used', stock: 6, lowStockThreshold: 2, sku: 'LBB-MBAM1', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/thumbnail.webp', 'https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/thumbnail.webp'], shortDesc: 'সুপার ফাস্ট Apple M1 চিপ, ১৫+ ঘণ্টা ব্যাটারি ব্যাকআপ ও Retina ডিসপ্লে।', warranty: '১৫ দিনের রিপ্লেসমেন্ট + ১ বছরের সার্ভিস ওয়ারেন্টি', rating: 4.9, sellerCount: 6, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, usedGrading: { grade: 'Apple Mint A+', batteryHealth: '92% (Cycle Count < 110)', physicalCondition: '9.8/10 Scratchless', displayCondition: 'True Tone Retina 10/10', keyboardCondition: 'Magic Keyboard 10/10', testingReport: 'Apple Diagnostics Passed', qcReport: 'Apple Diagnostics Passed' }, variants: [{ id: 'v-8-256', label: '8GB / 256GB Space Gray', price: 82500, stock: 6, sku: 'LBB-MBAM1-256' }], specs: { Processor: 'Apple M1 (8-Core)', RAM: '8GB Unified', SSD: '256GB NVMe', Display: '13.3" Retina', Graphics: '7-Core GPU', Warranty: '15 Days Replacement + 1 Yr Service' }, createdAt: 1730000004000 },
+      { id: 'prod-asus-vivobook-15', name: 'ASUS VivoBook 15 Core i5 12th Gen 8GB RAM 512GB NVMe SSD 15.6" FHD Laptop', brand: 'ASUS', model: 'VivoBook 15 X1502', category: 'Laptop', price: 58900, oldPrice: 64500, condition: 'New', stock: 14, lowStockThreshold: 4, sku: 'LBB-ASVB15', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/thumbnail.webp', 'https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/thumbnail.webp'], shortDesc: 'অফিসিয়াল ব্র্যান্ড-নিউ ASUS VivoBook 15 ইনটেল ১২তম জেন প্রসেসর।', warranty: '২ বছরের অফিশিয়াল ব্র্যান্ড ওয়ারেন্টি', rating: 4.7, sellerCount: 5, isHot: false, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, variants: [{ id: 'v-8-512', label: '8GB / 512GB Quiet Blue', price: 58900, stock: 14, sku: 'LBB-ASVB15-512' }], specs: { Processor: 'Intel Core i5-1235U', RAM: '8GB DDR4', SSD: '512GB NVMe', Display: '15.6" FHD', Graphics: 'Intel Iris Xe', Warranty: '2 Years Official Warranty' }, createdAt: 1730000003000 },
+      { id: 'prod-lenovo-ideapad-slim-3', name: 'Lenovo IdeaPad Slim 3 Ryzen 5 7520U 8GB LPDDR5 512GB SSD 15.6" FHD Laptop', brand: 'Lenovo', model: 'IdeaPad Slim 3', category: 'Laptop', price: 54500, oldPrice: 59900, condition: 'New', stock: 11, lowStockThreshold: 4, sku: 'LBB-LIPS3', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/laptops/lenovo-yoga-920/thumbnail.webp', 'https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/thumbnail.webp'], shortDesc: 'ছাত্র-ছাত্রী ও ফ্রিল্যান্সিং কাজের জন্য হালকা ও শক্তিশালী Lenovo IdeaPad Slim 3।', warranty: '২ বছরের অফিশিয়াল ব্র্যান্ড ওয়ারেন্টি', rating: 4.8, sellerCount: 4, isHot: false, isPopular: true, isFeatured: false, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, variants: [{ id: 'v-8-512', label: '8GB / 512GB Arctic Grey', price: 54500, stock: 11, sku: 'LBB-LIPS3-512' }], specs: { Processor: 'AMD Ryzen 5 7520U', RAM: '8GB LPDDR5', SSD: '512GB NVMe', Display: '15.6" FHD', Graphics: 'Radeon 610M', Warranty: '2 Years Official Warranty' }, createdAt: 1730000002000 },
+      { id: 'prod-acer-aspire-5', name: 'Acer Aspire 5 Core i5 13th Gen 16GB RAM 512GB SSD 15.6" FHD Laptop', brand: 'Acer', model: 'Aspire 5 A515-58P', category: 'Laptop', price: 66900, oldPrice: 73500, condition: 'New', stock: 8, lowStockThreshold: 3, sku: 'LBB-ACA5', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/thumbnail.webp', 'https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/thumbnail.webp'], shortDesc: '১৩তম জেন Intel Core i5 ও ১৬জিবি DDR5 র‍্যামযুক্ত লেটেস্ট Acer Aspire 5।', warranty: '২ বছরের অফিশিয়াল ব্র্যান্ড ওয়ারেন্টি', rating: 4.8, sellerCount: 5, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, variants: [{ id: 'v-16-512', label: '16GB / 512GB Steel Gray', price: 66900, stock: 8, sku: 'LBB-ACA5-512' }], specs: { Processor: 'Intel Core i5-1335U', RAM: '16GB LPDDR5', SSD: '512GB NVMe', Display: '15.6" FHD IPS', Graphics: 'Intel Iris Xe', Warranty: '2 Years Official Warranty' }, createdAt: 1730000001000 }
     ];
 
     const STORAGE_KEYS = { DB: 'lbb_sandbox_db_v1', THEME: 'lbb_admin_theme_v1', LANG: 'lbb_admin_lang_v1' };
@@ -328,7 +364,12 @@
             Bank: { ...DEFAULT_PAYMENT_CONFIG.methods.Bank, ...(bPc.methods && bPc.methods.Bank), ...(pPc.methods && pPc.methods.Bank) },
             OnlineGateway: { ...DEFAULT_PAYMENT_CONFIG.methods.OnlineGateway, ...(bPc.methods && bPc.methods.OnlineGateway), ...(pPc.methods && pPc.methods.OnlineGateway) }
           }
-        } : DEFAULT_PAYMENT_CONFIG
+        } : DEFAULT_PAYMENT_CONFIG,
+        aiSalesConfig: {
+          ...(DEFAULT_SETTINGS.aiSalesConfig || {}),
+          ...(b.aiSalesConfig || {}),
+          ...(p.aiSalesConfig || {})
+        }
       };
     }
     function readSandboxDb() {
@@ -474,10 +515,16 @@
         const db = readSandboxDb();
         const raw = this._rawCols;
         const mergeCol = (col, defaults) => mergeWithDefaults(col, mergeCollectionArrays(db[col] || [], raw[col] || []), defaults);
-        state.products = mergeCol('products', DEFAULT_PRODUCTS).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.products = mergeCol('products', DEFAULT_PRODUCTS).map((p, idx) => ({
+          ...p,
+          images: Array.isArray(p.images) && p.images.length ? p.images.map(u => sanitizeLegacyImgUrl(u, idx)) : [sanitizeLegacyImgUrl('', idx)]
+        })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.categories = mergeCol('categories', DEFAULT_CATEGORIES).sort((a, b) => (a.order || 0) - (b.order || 0));
         state.brands = mergeCol('brands', DEFAULT_BRANDS).sort((a, b) => (a.order || 0) - (b.order || 0));
-        state.banners = mergeCol('banners', DEFAULT_BANNERS).sort((a, b) => (a.order || 0) - (b.order || 0));
+        state.banners = mergeCol('banners', DEFAULT_BANNERS).map((b, idx) => ({
+          ...b,
+          imageUrl: sanitizeLegacyImgUrl(b.imageUrl, idx)
+        })).sort((a, b) => (a.order || 0) - (b.order || 0));
         state.homepageSections = mergeCol('homepageSections', DEFAULT_SECTIONS).sort((a, b) => (a.order || 0) - (b.order || 0));
         state.coupons = mergeCol('coupons', DEFAULT_COUPONS);
       },
@@ -629,11 +676,11 @@
         if (IS_FIREBASE_CONFIGURED && fbStorage && !_fbCloudDisabled) {
           try {
             const ref = fbStorage.ref().child(`${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '')}`);
-            await withTimeout(ref.put(file), 3500);
-            return await withTimeout(ref.getDownloadURL(), 2500);
+            await withTimeout(ref.put(file), 1200);
+            return await withTimeout(ref.getDownloadURL(), 1200);
           } catch (_) {}
         }
-        return await compressImageToDataUrl(file, 800, 0.72);
+        return await compressImageToDataUrl(file, 640, 0.7);
       }
     };
 
@@ -675,6 +722,7 @@
       {
         title: 'Customers & Care',
         items: [
+          { id: 'ai-sales', icon: '🤖', label: 'AI সেলসম্যান' },
           { id: 'customers', perm: 'customers', icon: '👥', label: 'কাস্টমার ও Sell Requests' },
           { id: 'reviews', perm: 'reviews', icon: '⭐', label: 'রিভিউ ও Q&A মডারেশন' },
           { id: 'support', perm: 'support', icon: '🎧', label: 'সাপোর্ট ও নোটিফিকেশন', badge: () => state.supportTickets.filter(t => t.status === 'Open').length }
@@ -740,6 +788,7 @@
         case 'coupons': tabHtml = renderCouponsTab(cardCls); break;
         case 'banners': tabHtml = renderBannersTab(cardCls); break;
         case 'customers': tabHtml = renderCustomersTab(cardCls); break;
+        case 'ai-sales': tabHtml = renderAiSalesTab(cardCls); break;
         case 'reviews': tabHtml = renderReviewsQnaTab(cardCls); break;
         case 'support': tabHtml = renderSupportTab(cardCls); break;
         case 'settings': tabHtml = renderSettingsTab(cardCls); break;
@@ -941,10 +990,32 @@
                 </div>
               </div>
 
-              <div>
-                <label class="block text-xs font-semibold mb-1">ছবির URL (প্রতি লাইনে একটি) / আপলোড</label>
-                <textarea id="ap-images" rows="2" class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800 text-xs font-mono">${escapeHtml(ed && ed.images ? ed.images.join('\n') : '/images/prod-ultrabook.jpg')}</textarea>
-                <input type="file" accept="image/*" onchange="handleAdminProductImageUpload(this)" class="mt-1.5 block w-full text-[11px] text-slate-500" />
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="block text-xs font-semibold">ছবির URL (প্রতি লাইনে একটি) / ফোন গ্যালারি</label>
+                  <button type="button" onclick="document.getElementById('ap-ready-gallery').classList.toggle('hidden')" class="text-[11px] font-bold text-[#0E9A4D] hover:underline">🖼️ রেডি ছবি বাছাই করুন</button>
+                </div>
+                <textarea id="ap-images" rows="2" oninput="refreshAdminProductImagePreview()" placeholder="https://... অথবা নিচ থেকে রেডি ছবি / ফোন থেকে ছবি দিন" class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800 text-xs font-mono">${escapeHtml(ed && ed.images ? ed.images.filter(u => !String(u).startsWith('/images/')).join('\n') : '')}</textarea>
+                <div id="ap-images-preview" class="flex flex-wrap gap-2">
+                  ${(ed && ed.images ? ed.images.filter(u => !String(u).startsWith('/images/')) : []).map(u => `<div class="w-12 h-12 rounded-lg border dark:border-slate-700 overflow-hidden bg-slate-100">${renderImg(u, 'Preview')}</div>`).join('')}
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 border dark:border-slate-700 text-xs font-semibold cursor-pointer">
+                    <span>📁 ফোন থেকে ছবি আপলোড</span>
+                    <input type="file" accept="image/*" onchange="handleAdminProductImageUpload(this)" class="hidden" />
+                  </label>
+                </div>
+                <div id="ap-ready-gallery" class="p-2.5 rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 space-y-2">
+                  <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300">১ ক্লিকে রেডি প্রোডাক্ট ছবি বসান (ট্যাপ করলেই লিংক বসে যাবে):</p>
+                  <div class="grid grid-cols-4 sm:grid-cols-5 gap-1.5 max-h-48 overflow-y-auto">
+                    ${READY_PRODUCT_IMAGES.map(item => `
+                      <button type="button" onclick="pickReadyProductImage('${item.url}')" class="p-1 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0E9A4D] text-center transition-colors">
+                        <div class="w-full aspect-square rounded overflow-hidden bg-slate-50 mb-1">${renderImg(item.url, item.label)}</div>
+                        <span class="block text-[9px] font-semibold truncate">${escapeHtml(item.label)}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
               </div>
               <div><label class="block text-xs font-semibold mb-1">সংক্ষিপ্ত বিবরণ ও ওয়ারেন্টি</label><textarea id="ap-desc" rows="2" class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800 text-xs">${escapeHtml(ed ? ed.shortDesc : '')}</textarea></div>
               <div><label class="block text-xs font-semibold mb-1">ওয়ারেন্টি তথ্য</label><input id="ap-warranty" value="${escapeHtml(ed ? (ed.warranty || '15 Days Replacement + 1 Year Service') : '15 Days Replacement + 1 Year Service')}" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800 text-xs" /></div>
@@ -1407,7 +1478,7 @@
                 <input id="ab-title-en" required value="${escapeHtml(ed ? ed.titleEn : '')}" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800" placeholder="English Title *" />
                 <input id="ab-sub-bn" value="${escapeHtml(ed ? ed.subtitleBn : '')}" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800" placeholder="বাংলা সাবটাইটেল" />
                 <input id="ab-sub-en" value="${escapeHtml(ed ? ed.subtitleEn : '')}" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800" placeholder="English Subtitle" />
-                <input id="ab-img" required value="${escapeHtml(ed ? ed.imageUrl : '/images/hero-laptop.jpg')}" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800" placeholder="Image URL *" />
+                <input id="ab-img" required value="${escapeHtml(ed ? sanitizeLegacyImgUrl(ed.imageUrl) : READY_PRODUCT_IMAGES[0].url)}" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800" placeholder="Image URL *" />
                 <input id="ab-cat" value="${escapeHtml(ed ? ed.targetCategory : 'Laptop')}" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800" placeholder="Target Category" />
                 <div class="flex gap-2"><button type="submit" class="flex-1 h-10 rounded-lg bg-[#0E9A4D] text-white font-bold">ব্যানার সেভ করুন</button>${ed ? `<button type="button" onclick="state.editingBannerId=null; renderAdmin();" class="px-3 rounded-lg border text-xs">Cancel</button>` : ''}</div>
               </form>
@@ -1524,6 +1595,90 @@
       `;
     }
 
+    function renderAiSalesTab(cardCls) {
+      const cfg = (state.settings && state.settings.aiSalesConfig) || DEFAULT_SETTINGS.aiSalesConfig;
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 ${cardCls} p-5 space-y-4">
+            <div class="flex items-center justify-between gap-3 border-b dark:border-slate-800 pb-3">
+              <div>
+                <h2 class="font-bold text-base sm:text-lg">AI সেলসম্যান ও কনভার্সন কন্ট্রোল</h2>
+                <p class="text-xs text-slate-500 mt-0.5">এখানে পরিবর্তন সেভ করলেই ইউজার অ্যাপে অটোমেটিক লাইভ আপডেট হবে।</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${cfg.enabled !== false ? 'bg-emerald-100 text-[#0E9A4D]' : 'bg-slate-200 text-slate-600'}">${cfg.enabled !== false ? '● চালু আছে' : '○ বন্ধ'}</span>
+            </div>
+            <form onsubmit="handleAdminSaveAiSalesConfig(event)" class="space-y-3.5 text-xs sm:text-sm">
+              <label class="flex items-center justify-between p-3 rounded-xl border dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
+                <span class="font-semibold">ইউজার ওয়েবসাইটে AI সেলসম্যান সক্রিয় রাখুন</span>
+                <input type="checkbox" id="ai-enabled" ${cfg.enabled !== false ? 'checked' : ''} class="w-4 h-4 accent-[#0E9A4D]" />
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">সেলসম্যানের নাম (বাটনে দেখাবে) *</label>
+                  <input id="ai-name" required value="${escapeHtml(cfg.agentName || 'তানভীর')}" placeholder="যেমন: তানভীর / রাফি / সাকিব" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">পদবি / পরিচয়</label>
+                  <input id="ai-role" value="${escapeHtml(cfg.agentRole || 'পার্সোনাল শপিং কনসালট্যান্ট')}" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">বিক্রয় ও সাইকোলজি কৌশল (Sales Psychology Tone)</label>
+                <select id="ai-style" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800">
+                  <option value="persuasive_friendly" ${cfg.salesStyle === 'persuasive_friendly' ? 'selected' : ''}>বন্ধুত্বপূর্ণ + হাই-কনভার্সন সাইকোলজি (Scarcity, Loss Aversion, Anchoring)</option>
+                  <option value="balanced_advisor" ${cfg.salesStyle === 'balanced_advisor' ? 'selected' : ''}>সৎ ও যত্নশীল পরামর্শদাতা (Balanced Advisor)</option>
+                  <option value="premium_concise" ${cfg.salesStyle === 'premium_concise' ? 'selected' : ''}>সংক্ষিপ্ত ও প্রিমিয়াম কনসালট্যান্ট (Concise Pro)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">বিশেষ অফার / প্রায়োরিটি প্রোডাক্ট নির্দেশনা</label>
+                <textarea id="ai-pitch" rows="3" placeholder="যেমন: নতুন আসা ল্যাপটপ ও WELCOME200 কুপন আগে অফার করবে..." class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800 text-xs">${escapeHtml(cfg.priorityPitch || '')}</textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <label class="flex items-center gap-2 p-2.5 rounded-lg border dark:border-slate-800 cursor-pointer">
+                  <input type="checkbox" id="ai-personalize" ${cfg.personalizeByBehavior !== false ? 'checked' : ''} class="accent-[#0E9A4D]" />
+                  <span>ইউজার পছন্দ ও আচরণ দেখে কথা বলবে</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-lg border dark:border-slate-800 cursor-pointer">
+                  <input type="checkbox" id="ai-inchat-order" ${cfg.allowInChatOrder !== false ? 'checked' : ''} class="accent-[#0E9A4D]" />
+                  <span>চ্যাটেই সরাসরি অর্ডার নিবে</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-lg border dark:border-slate-800 cursor-pointer">
+                  <input type="checkbox" id="ai-coupon" ${cfg.autoSuggestCoupon !== false ? 'checked' : ''} class="accent-[#0E9A4D]" />
+                  <span>দাম নিয়ে দ্বিধায় কুপন অফার</span>
+                </label>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1">AI ব্যাকএন্ড সার্ভার লিংক (ঐচ্ছিক — আলাদা হোস্টিংয়ের জন্য)</label>
+                <input id="ai-api-base-url" type="url" value="${escapeHtml(cfg.apiBaseUrl || '')}" placeholder="খালি রাখলে একই ডোমেইনের /api/ai-sales ব্যবহার করবে (যেমন: https://your-server.run.app)" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800 text-xs font-mono" />
+              </div>
+
+              <button type="submit" class="w-full h-10 rounded-lg bg-[#0E9A4D] hover:bg-[#0A7A3C] text-white font-bold text-sm">AI সেটিংস সেভ করুন ও লাইভ করুন</button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="${cardCls} p-5 space-y-3 text-xs sm:text-sm">
+              <h3 class="font-bold text-base">অটোমেটিক কানেকশন ও নিরাপত্তা</h3>
+              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">এই AI সেলসম্যান সার্ভার-সাইড Gemini ইঞ্জিনে স্বয়ংক্রিয়ভাবে সংযুক্ত থাকে—আপনার সিক্রেট কী নিরাপদ রাখতে ব্রাউজারে কোনো কী দেখানো বা বসানোর দরকার নেই। অ্যাপের Settings &gt; Secrets প্যানেলে কনফিগার করা থাকলে ইউজার অ্যাপে সাথে সাথে কাজ শুরু করে।</p>
+              <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 space-y-1.5 text-xs">
+                <p class="font-bold text-[#0E9A4D]">সক্রিয় সেলস সাইকোলজি কৌশলসমূহ:</p>
+                <p>• ব্যক্তিগত ব্রাউজিং ও কার্ট মেমোরি অনুযায়ী কথা বলা</p>
+                <p>• সীমিত স্টক (Scarcity) ও ডিসকাউন্ট সাশ্রয় (Loss Aversion)</p>
+                <p>• প্রাইস অ্যান্করিং ও ১৩% বুকিং/COD ভয়মুক্ত অর্ডার ক্লোজ</p>
+                <p>• সব ক্যাটাগরির প্রোডাক্ট কার্ড ও চ্যাটেই সরাসরি অর্ডার ফর্ম</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderSettingsTab(cardCls) {
       const s = state.settings;
       const pc = getPaymentConfig();
@@ -1605,18 +1760,43 @@
       d.innerHTML = `<input class="ap-var-label col-span-5 h-8 px-2 rounded border dark:border-slate-700 dark:bg-slate-800 text-xs" placeholder="16GB / 512GB" /><input type="number" class="ap-var-price col-span-4 h-8 px-2 rounded border dark:border-slate-700 dark:bg-slate-800 text-xs font-mono" placeholder="Price" /><input type="number" class="ap-var-stock col-span-2 h-8 px-2 rounded border dark:border-slate-700 dark:bg-slate-800 text-xs font-mono" value="5" /><button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-red-500 text-xs">✕</button>`;
       box.appendChild(d);
     }
+    function refreshAdminProductImagePreview() {
+      const ta = document.getElementById('ap-images');
+      const box = document.getElementById('ap-images-preview');
+      if (!ta || !box) return;
+      const urls = ta.value.split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('/images/'));
+      box.innerHTML = urls.map(u => `<div class="w-12 h-12 rounded-lg border dark:border-slate-700 overflow-hidden bg-slate-100">${renderImg(u, 'Preview')}</div>`).join('');
+    }
+    function pickReadyProductImage(url) {
+      const ta = document.getElementById('ap-images');
+      if (!ta) return;
+      const existing = ta.value.split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('/images/'));
+      if (!existing.includes(url)) existing.unshift(url);
+      ta.value = existing.join('\n');
+      refreshAdminProductImagePreview();
+      showToast('রেডি ছবি যোগ হয়েছে!');
+    }
     async function handleAdminProductImageUpload(input) {
       const f = input.files && input.files[0]; if (!f) return;
-      setLoading(true, 'আপলোড হচ্ছে...');
-      try { const url = await AdminService.uploadImageFile(f, 'products'); const ta = document.getElementById('ap-images'); if (url && ta) { ta.value = ta.value.trim() ? ta.value.trim() + '\n' + url : url; showToast('ছবি যোগ হয়েছে!'); } }
-      finally { setLoading(false); }
+      setLoading(true, 'ছবি প্রস্তুত হচ্ছে...');
+      try {
+        const url = await AdminService.uploadImageFile(f, 'products');
+        const ta = document.getElementById('ap-images');
+        if (url && ta) {
+          const existing = ta.value.split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('/images/'));
+          existing.unshift(url);
+          ta.value = existing.join('\n');
+          refreshAdminProductImagePreview();
+          showToast('ছবি যোগ হয়েছে!');
+        }
+      } finally { setLoading(false); }
     }
     async function handleAdminSaveProduct(e) {
       e.preventDefault();
       state._pendingRender = false;
       const specs = {}; document.querySelectorAll('.ap-spec-row').forEach(r => { const k = r.querySelector('.ap-spec-k').value.trim(), v = r.querySelector('.ap-spec-v').value.trim(); if (k && v) specs[k] = v; });
       const variants = []; document.querySelectorAll('.ap-var-row').forEach((r, idx) => { const label = r.querySelector('.ap-var-label').value.trim(); if (label) variants.push({ id: 'var-' + idx, label, price: Number(r.querySelector('.ap-var-price').value) || 0, stock: Number(r.querySelector('.ap-var-stock').value) || 0 }); });
-      const images = document.getElementById('ap-images').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const images = document.getElementById('ap-images').value.split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('/images/'));
       const ex = state.editingProductId ? state.products.find(p => p.id === state.editingProductId) : null;
       const cond = document.getElementById('ap-condition').value;
       const vendorId = document.getElementById('ap-vendor').value;
@@ -1629,7 +1809,7 @@
         condition: cond, stock: Number(document.getElementById('ap-stock').value) || 0, lowStockThreshold: Number(document.getElementById('ap-lowstock').value) || 5,
         sku: document.getElementById('ap-sku').value.trim(), warehouseId: document.getElementById('ap-warehouse').value,
         vendorId, vendorName: vendorObj ? vendorObj.shopName : 'Laptop Bazar BD Official',
-        images: images.length ? images : ['/images/prod-ultrabook.jpg'], shortDesc: document.getElementById('ap-desc').value.trim(),
+        images: images.length ? images : [READY_PRODUCT_IMAGES[0].url], shortDesc: document.getElementById('ap-desc').value.trim(),
         warranty: document.getElementById('ap-warranty').value.trim(), specs, variants,
         usedGrading: cond !== 'New' ? {
           grade: 'A+ Checked',
@@ -1980,6 +2160,24 @@
       });
       renderAdmin();
       showToast('সেটিংস সেভ হয়েছে! ইউজার সাইটে রিয়েল-টাইম আপডেট হবে।');
+    }
+    async function handleAdminSaveAiSalesConfig(e) {
+      e.preventDefault();
+      state._pendingRender = false;
+      const aiSalesConfig = {
+        enabled: document.getElementById('ai-enabled').checked,
+        agentName: document.getElementById('ai-name').value.trim() || 'তানভীর',
+        agentRole: document.getElementById('ai-role').value.trim() || 'পার্সোনাল শপিং কনসালট্যান্ট',
+        salesStyle: document.getElementById('ai-style').value,
+        priorityPitch: document.getElementById('ai-pitch').value.trim(),
+        personalizeByBehavior: document.getElementById('ai-personalize').checked,
+        allowInChatOrder: document.getElementById('ai-inchat-order').checked,
+        autoSuggestCoupon: document.getElementById('ai-coupon').checked,
+        apiBaseUrl: (document.getElementById('ai-api-base-url')?.value || '').trim().replace(/\/+$/, '')
+      };
+      await AdminService.saveSettings({ aiSalesConfig });
+      renderAdmin();
+      showToast('AI সেলসম্যান সেটিংস সেভ ও লাইভ হয়েছে!');
     }
     function downloadCsv(filename, rows) {
       const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
