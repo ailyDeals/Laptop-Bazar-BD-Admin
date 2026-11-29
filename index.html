@@ -192,7 +192,30 @@
         personalizeByBehavior: true,
         allowInChatOrder: true,
         autoSuggestCoupon: true,
-        apiBaseUrl: ''
+        apiBaseUrl: '',
+        apiEndpointPath: '/api/ai-sales',
+        provider: 'auto',
+        modelName: 'gemini-4-hydrogen',
+        temperature: 0.55,
+        maxTokens: 750,
+        timeoutMs: 20000,
+        languageStyle: 'bangla_english_mix',
+        replyLength: 'concise',
+        friendlyLevel: 'high',
+        salesAggressiveness: 'consultative',
+        recommendationLimit: 3,
+        followUpBehavior: 'single_question',
+        customInstructions: '',
+        knowledgeBase: {
+          storeInfo: 'Laptop Bazar BD — মাল্টিপ্ল্যান সেন্টার (লেভেল-৭), নিউ এলিফ্যান্ট রোড, ঢাকা।',
+          deliveryPolicy: 'ঢাকার ভেতরে ৪৮ ঘণ্টায় (৳৮০), সারাদেশে ৪৮-৭২ ঘণ্টায় হোম ডেলিভারি (৳১৫০)।',
+          returnPolicy: '১৫ দিনের রিপ্লেসমেন্ট সুবিধা যদি কোনো হার্ডওয়্যার ত্রুটি পাওয়া যায়।',
+          warrantyPolicy: 'ব্যবহৃত ল্যাপটপে ১৫ দিনের রিপ্লেসমেন্ট ও ১ বছরের সার্ভিস ওয়ারেন্টি; নতুন পণ্যে অফিশিয়াল ওয়ারেন্টি।',
+          paymentPolicy: 'সিস্টেমে নির্ধারিত অ্যাডভান্স (%) দিয়ে বাকি টাকা হাতে পেয়ে ক্যাশ অন ডেলিভারি (COD) অথবা ফুল অ্যাডভান্স।',
+          faqs: 'হাতে পেয়ে চেক করে নেওয়া যাবে? জি, ডেলিভারির সময় কুরিয়ারের সামনেই বক্স ও প্রোডাক্ট চেক করে নিতে পারবেন।',
+          specialOffers: 'কুপন কোড ও ১১৳ মিস্ট্রি বক্স অফার চালু থাকলে ক্রেতাকে জানাবে।',
+          sellingInstructions: 'ক্রেতার বাজেট ও কাজের ধরন বুঝে সর্বোচ্চ ৩টি আসল প্রোডাক্ট সাজেস্ট করবে।'
+        }
       }
     };
 
@@ -250,7 +273,10 @@
       orders: [], mysteryBoxOrders: [], coupons: [], vendors: [], sellerPayouts: [],
       warehouses: [], stockLedger: [], deliveries: [], reviews: [], qna: [],
       returns: [], supportTickets: [], notifications: [], users: [], sellRequests: [],
-      priceAlerts: [], auditLogs: [],
+      priceAlerts: [], auditLogs: [], aiAnalytics: [],
+      aiSubTab: 'config',
+      aiServerStatus: null,
+      aiTestResult: null,
       settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
       adminOrderFilter: 'All', adminOrderSearch: '',
       adminMysteryFilter: 'All', adminMysterySearch: '',
@@ -368,7 +394,12 @@
         aiSalesConfig: {
           ...(DEFAULT_SETTINGS.aiSalesConfig || {}),
           ...(b.aiSalesConfig || {}),
-          ...(p.aiSalesConfig || {})
+          ...(p.aiSalesConfig || {}),
+          knowledgeBase: {
+            ...((DEFAULT_SETTINGS.aiSalesConfig && DEFAULT_SETTINGS.aiSalesConfig.knowledgeBase) || {}),
+            ...((b.aiSalesConfig && b.aiSalesConfig.knowledgeBase) || {}),
+            ...((p.aiSalesConfig && p.aiSalesConfig.knowledgeBase) || {})
+          }
         }
       };
     }
@@ -431,6 +462,12 @@
       state.sellRequests = (db.sellRequests || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       state.priceAlerts = (db.priceAlerts || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       state.auditLogs = (db.auditLogs || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      try {
+        const localAnalytics = JSON.parse(localStorage.getItem('lbb_ai_analytics_v1') || '[]');
+        state.aiAnalytics = mergeCollectionArrays(Array.isArray(localAnalytics) ? localAnalytics : [], db.aiAnalytics || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      } catch (_) {
+        state.aiAnalytics = (db.aiAnalytics || []).slice();
+      }
       scheduleAdminRender();
     }
 
@@ -571,6 +608,7 @@
         sub('sellRequests', v => { state.sellRequests = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
         sub('priceAlerts', v => { state.priceAlerts = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
         sub('auditLogs', v => { state.auditLogs = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
+        sub('aiAnalytics', v => { state.aiAnalytics = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
         const unsubSettings = fbDb.collection('settings').doc('storeConfig').onSnapshot(docSnap => {
           if (!docSnap.exists) return;
           if (docSnap.metadata && docSnap.metadata.fromCache) return;
@@ -1595,86 +1633,332 @@
       `;
     }
 
-    function renderAiSalesTab(cardCls) {
+    function computeAiAnalyticsSummary() {
+      const events = Array.isArray(state.aiAnalytics) ? state.aiAnalytics : [];
+      const convs = events.filter(e => e.type === 'conversation');
+      const uniqueCustomers = new Set(convs.map(e => e.visitorId).filter(Boolean)).size;
+      const recs = events.filter(e => e.type === 'recommendation');
+      const clicks = events.filter(e => e.type === 'product_click');
+      const cartAdds = events.filter(e => e.type === 'add_to_cart');
+      const orders = events.filter(e => e.type === 'order_created');
+      const unanswered = events.filter(e => e.type === 'unanswered');
+      const apiErrs = events.filter(e => e.type === 'api_error');
+      const revenue = orders.reduce((s, o) => s + Number(o.amount || 0), 0);
+      const convRate = convs.length ? ((orders.length / convs.length) * 100).toFixed(1) : '0.0';
+
+      const recCounts = new Map();
+      recs.forEach(r => {
+        const key = r.productName || r.productId || 'Unknown';
+        recCounts.set(key, (recCounts.get(key) || 0) + 1);
+      });
+      const topRecommended = Array.from(recCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      const qCounts = new Map();
+      convs.forEach(c => {
+        const q = String(c.query || '').trim().slice(0, 60);
+        if (q) qCounts.set(q, (qCounts.get(q) || 0) + 1);
+      });
+      const topFaqs = Array.from(qCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      const respTimes = convs.map(c => Number(c.responseTimeMs || 0)).filter(n => n > 0);
+      const avgMs = respTimes.length
+        ? Math.round(respTimes.reduce((a, b) => a + b, 0) / respTimes.length)
+        : Number((state.aiServerStatus && state.aiServerStatus.metrics && state.aiServerStatus.metrics.avgResponseTimeMs) || 0);
+
+      const apiCalls = convs.filter(c => c.source === 'server').length || Number((state.aiServerStatus && state.aiServerStatus.metrics && state.aiServerStatus.metrics.totalRequests) || 0);
+
+      return {
+        totalConversations: convs.length,
+        uniqueCustomers,
+        totalRecommendations: recs.length,
+        totalClicks: clicks.length,
+        totalCartAdds: cartAdds.length,
+        totalOrders: orders.length,
+        revenue,
+        convRate,
+        avgMs,
+        apiCalls,
+        apiErrors: apiErrs.length || Number((state.aiServerStatus && state.aiServerStatus.metrics && state.aiServerStatus.metrics.totalErrors) || 0),
+        topRecommended,
+        topFaqs,
+        unansweredList: unanswered.slice(0, 6)
+      };
+    }
+
+    async function refreshAiServerStatus() {
       const cfg = (state.settings && state.settings.aiSalesConfig) || DEFAULT_SETTINGS.aiSalesConfig;
+      const baseInput = document.getElementById('ai-api-base-url');
+      const baseUrl = ((baseInput ? baseInput.value : cfg.apiBaseUrl) || '').trim().replace(/\/+$/, '');
+      const statusUrl = baseUrl ? `${baseUrl}/api/ai-status` : '/api/ai-status';
+      try {
+        const res = await fetch(statusUrl);
+        const raw = await res.text();
+        if (raw.trim().startsWith('<')) {
+          state.aiServerStatus = { reachable: false, staticHost: true };
+        } else {
+          state.aiServerStatus = { reachable: res.ok, ...JSON.parse(raw || '{}') };
+        }
+      } catch (_) {
+        state.aiServerStatus = { reachable: false, error: true };
+      }
+      renderAdmin();
+    }
+
+    async function testAiConnection() {
+      const cfg = (state.settings && state.settings.aiSalesConfig) || DEFAULT_SETTINGS.aiSalesConfig;
+      const baseUrl = (document.getElementById('ai-api-base-url')?.value ?? cfg.apiBaseUrl ?? '').trim().replace(/\/+$/, '');
+      const provider = document.getElementById('ai-provider')?.value || cfg.provider || 'auto';
+      const modelName = document.getElementById('ai-model-name')?.value || cfg.modelName || 'gemini-4-hydrogen';
+      const timeoutMs = Number(document.getElementById('ai-timeout')?.value || cfg.timeoutMs || 20000);
+      const testUrl = baseUrl ? `${baseUrl}/api/ai-test` : '/api/ai-test';
+
+      state.aiTestResult = { testing: true };
+      renderAdmin();
+
+      try {
+        const res = await fetch(testUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, modelName, timeoutMs })
+        });
+        const raw = await res.text();
+        if (raw.trim().startsWith('<')) {
+          state.aiTestResult = { ok: false, label: 'Invalid API URL / Static Host', detail: 'এই URL-এ AI ব্যাকএন্ড সার্ভার চালু নেই (HTML পেজ রিটার্ন এসেছে)।' };
+        } else {
+          const data = JSON.parse(raw || '{}');
+          if (res.ok && data.ok) {
+            state.aiTestResult = { ok: true, label: 'Connected Successfully', detail: `${data.provider || ''} (${data.model || ''}) · ${data.responseTimeMs || 0} ms` };
+            showToast('AI সার্ভার সংযোগ সফল হয়েছে!');
+          } else {
+            state.aiTestResult = { ok: false, label: data.code || 'Connection Error', detail: data.error || 'Server Error' };
+            showToast(data.error || 'AI কানেকশন টেস্ট ব্যর্থ হয়েছে।', 'error');
+          }
+        }
+      } catch (err) {
+        state.aiTestResult = { ok: false, label: 'Server Error / Unreachable', detail: err && err.message ? err.message : 'সংযোগ স্থাপন করা যায়নি।' };
+        showToast('AI কানেকশন টেস্ট ব্যর্থ হয়েছে।', 'error');
+      }
+      renderAdmin();
+    }
+
+    function clearAiAnalytics() {
+      localStorage.removeItem('lbb_ai_analytics_v1');
+      const db = readSandboxDb();
+      db.aiAnalytics = [];
+      writeSandboxDb(db);
+      state.aiAnalytics = [];
+      renderAdmin();
+      showToast('AI অ্যানালিটিক্স রিসেট করা হয়েছে।');
+    }
+
+    function renderAiSalesTab(cardCls) {
+      const cfg = {
+        ...DEFAULT_SETTINGS.aiSalesConfig,
+        ...((state.settings && state.settings.aiSalesConfig) || {}),
+        knowledgeBase: {
+          ...DEFAULT_SETTINGS.aiSalesConfig.knowledgeBase,
+          ...(((state.settings && state.settings.aiSalesConfig && state.settings.aiSalesConfig.knowledgeBase) || {}))
+        }
+      };
+      const kb = cfg.knowledgeBase;
+      const srv = state.aiServerStatus;
+      const testRes = state.aiTestResult;
+      const subTab = state.aiSubTab || 'config';
+      const stats = computeAiAnalyticsSummary();
+
       return `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-7 ${cardCls} p-5 space-y-4">
-            <div class="flex items-center justify-between gap-3 border-b dark:border-slate-800 pb-3">
-              <div>
-                <h2 class="font-bold text-base sm:text-lg">AI সেলসম্যান ও কনভার্সন কন্ট্রোল</h2>
-                <p class="text-xs text-slate-500 mt-0.5">এখানে পরিবর্তন সেভ করলেই ইউজার অ্যাপে অটোমেটিক লাইভ আপডেট হবে।</p>
-              </div>
+        <div class="space-y-5">
+          <div class="${cardCls} p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-base sm:text-lg">AI সেলসম্যান কন্ট্রোল ও কনভার্সন সেন্টার (V2)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">এখানে পরিবর্তন সেভ করলেই ইউজার অ্যাপে অটোমেটিক রিয়েল-টাইম আপডেট হবে।</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-1 rounded-full text-xs font-bold ${cfg.enabled !== false ? 'bg-emerald-100 text-[#0E9A4D]' : 'bg-slate-200 text-slate-600'}">${cfg.enabled !== false ? '● চালু আছে' : '○ বন্ধ'}</span>
-            </div>
-            <form onsubmit="handleAdminSaveAiSalesConfig(event)" class="space-y-3.5 text-xs sm:text-sm">
-              <label class="flex items-center justify-between p-3 rounded-xl border dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
-                <span class="font-semibold">ইউজার ওয়েবসাইটে AI সেলসম্যান সক্রিয় রাখুন</span>
-                <input type="checkbox" id="ai-enabled" ${cfg.enabled !== false ? 'checked' : ''} class="w-4 h-4 accent-[#0E9A4D]" />
-              </label>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-semibold mb-1">সেলসম্যানের নাম (বাটনে দেখাবে) *</label>
-                  <input id="ai-name" required value="${escapeHtml(cfg.agentName || 'তানভীর')}" placeholder="যেমন: তানভীর / রাফি / সাকিব" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold mb-1">পদবি / পরিচয়</label>
-                  <input id="ai-role" value="${escapeHtml(cfg.agentRole || 'পার্সোনাল শপিং কনসালট্যান্ট')}" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800" />
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold mb-1">বিক্রয় ও সাইকোলজি কৌশল (Sales Psychology Tone)</label>
-                <select id="ai-style" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800">
-                  <option value="persuasive_friendly" ${cfg.salesStyle === 'persuasive_friendly' ? 'selected' : ''}>বন্ধুত্বপূর্ণ + হাই-কনভার্সন সাইকোলজি (Scarcity, Loss Aversion, Anchoring)</option>
-                  <option value="balanced_advisor" ${cfg.salesStyle === 'balanced_advisor' ? 'selected' : ''}>সৎ ও যত্নশীল পরামর্শদাতা (Balanced Advisor)</option>
-                  <option value="premium_concise" ${cfg.salesStyle === 'premium_concise' ? 'selected' : ''}>সংক্ষিপ্ত ও প্রিমিয়াম কনসালট্যান্ট (Concise Pro)</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold mb-1">বিশেষ অফার / প্রায়োরিটি প্রোডাক্ট নির্দেশনা</label>
-                <textarea id="ai-pitch" rows="3" placeholder="যেমন: নতুন আসা ল্যাপটপ ও WELCOME200 কুপন আগে অফার করবে..." class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800 text-xs">${escapeHtml(cfg.priorityPitch || '')}</textarea>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                <label class="flex items-center gap-2 p-2.5 rounded-lg border dark:border-slate-800 cursor-pointer">
-                  <input type="checkbox" id="ai-personalize" ${cfg.personalizeByBehavior !== false ? 'checked' : ''} class="accent-[#0E9A4D]" />
-                  <span>ইউজার পছন্দ ও আচরণ দেখে কথা বলবে</span>
-                </label>
-                <label class="flex items-center gap-2 p-2.5 rounded-lg border dark:border-slate-800 cursor-pointer">
-                  <input type="checkbox" id="ai-inchat-order" ${cfg.allowInChatOrder !== false ? 'checked' : ''} class="accent-[#0E9A4D]" />
-                  <span>চ্যাটেই সরাসরি অর্ডার নিবে</span>
-                </label>
-                <label class="flex items-center gap-2 p-2.5 rounded-lg border dark:border-slate-800 cursor-pointer">
-                  <input type="checkbox" id="ai-coupon" ${cfg.autoSuggestCoupon !== false ? 'checked' : ''} class="accent-[#0E9A4D]" />
-                  <span>দাম নিয়ে দ্বিধায় কুপন অফার</span>
-                </label>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold mb-1">AI ব্যাকএন্ড সার্ভার লিংক (ঐচ্ছিক — আলাদা হোস্টিংয়ের জন্য)</label>
-                <input id="ai-api-base-url" type="url" value="${escapeHtml(cfg.apiBaseUrl || '')}" placeholder="খালি রাখলে একই ডোমেইনের /api/ai-sales ব্যবহার করবে (যেমন: https://your-server.run.app)" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800 text-xs font-mono" />
-              </div>
-
-              <button type="submit" class="w-full h-10 rounded-lg bg-[#0E9A4D] hover:bg-[#0A7A3C] text-white font-bold text-sm">AI সেটিংস সেভ করুন ও লাইভ করুন</button>
-            </form>
-          </div>
-
-          <div class="lg:col-span-5 space-y-4">
-            <div class="${cardCls} p-5 space-y-3 text-xs sm:text-sm">
-              <h3 class="font-bold text-base">অটোমেটিক কানেকশন ও নিরাপত্তা</h3>
-              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">আপনার API Key সুরক্ষিত রাখতে ব্রাউজারের কোডে কোনো কী বসানো হয় না। সার্ভার-সাইড নিরাপদ ইঞ্জিনে <span class="font-mono font-semibold">OPENROUTER_API_KEY</span> বা <span class="font-mono font-semibold">GEMINI_API_KEY</span> অ্যাপের <strong>Settings &gt; Secrets</strong> প্যানেলে যুক্ত করলেই স্বয়ংক্রিয়ভাবে কাজ করে—আর আলাদা স্ট্যাটিক হোস্টিংয়ে (যেমন GitHub Pages) বিল্ট-ইন স্মার্ট সেলসম্যান অটো চালু থাকে।</p>
-              <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 space-y-1.5 text-xs">
-                <p class="font-bold text-[#0E9A4D]">সক্রিয় সেলস সাইকোলজি কৌশলসমূহ:</p>
-                <p>• ব্যক্তিগত ব্রাউজিং ও কার্ট মেমোরি অনুযায়ী কথা বলা</p>
-                <p>• সীমিত স্টক (Scarcity) ও ডিসকাউন্ট সাশ্রয় (Loss Aversion)</p>
-                <p>• প্রাইস অ্যান্করিং ও ১৩% বুকিং/COD ভয়মুক্ত অর্ডার ক্লোজ</p>
-                <p>• সব ক্যাটাগরির প্রোডাক্ট কার্ড ও চ্যাটেই সরাসরি অর্ডার ফর্ম</p>
-              </div>
+              <button type="button" onclick="state.aiSubTab='config'; renderAdmin();" class="h-8 px-3 rounded-lg text-xs font-semibold ${subTab === 'config' ? 'bg-[#0E9A4D] text-white' : 'bg-slate-100 dark:bg-slate-800'}">⚙ কনফিগারেশন</button>
+              <button type="button" onclick="state.aiSubTab='knowledge'; renderAdmin();" class="h-8 px-3 rounded-lg text-xs font-semibold ${subTab === 'knowledge' ? 'bg-[#0E9A4D] text-white' : 'bg-slate-100 dark:bg-slate-800'}">📚 নলেজ বেজ</button>
+              <button type="button" onclick="state.aiSubTab='analytics'; renderAdmin();" class="h-8 px-3 rounded-lg text-xs font-semibold ${subTab === 'analytics' ? 'bg-[#0E9A4D] text-white' : 'bg-slate-100 dark:bg-slate-800'}">📊 AI অ্যানালিটিক্স (${stats.totalConversations})</button>
             </div>
           </div>
+
+          ${subTab === 'analytics' ? `
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm sm:text-base">বাস্তব AI কথোপকথন ও বিক্রয় অ্যানালিটিক্স</h3>
+                <button type="button" onclick="clearAiAnalytics()" class="h-8 px-3 rounded-lg border dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">ডেটা রিসেট করুন</button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+                <div class="${cardCls} p-3.5"><span class="text-slate-500">মোট কথোপকথন</span><p class="text-lg font-bold font-mono mt-1">${stats.totalConversations}</p></div>
+                <div class="${cardCls} p-3.5"><span class="text-slate-500">ইউনিক কাস্টমার</span><p class="text-lg font-bold font-mono mt-1">${stats.uniqueCustomers}</p></div>
+                <div class="${cardCls} p-3.5"><span class="text-slate-500">প্রোডাক্ট সাজেশন</span><p class="text-lg font-bold font-mono mt-1">${stats.totalRecommendations}</p></div>
+                <div class="${cardCls} p-3.5"><span class="text-slate-500">AI থেকে ক্লিক / কার্ট</span><p class="text-lg font-bold font-mono mt-1">${stats.totalClicks} / ${stats.totalCartAdds}</p></div>
+                <div class="${cardCls} p-3.5"><span class="text-slate-500">AI অর্ডার ও কনভার্সন</span><p class="text-lg font-bold font-mono text-[#0E9A4D] mt-1">${stats.totalOrders} (${stats.convRate}%)</p></div>
+                <div class="${cardCls} p-3.5"><span class="text-slate-500">AI থেকে আয়</span><p class="text-lg font-bold font-mono text-[#0E9A4D] mt-1">${formatBDT(stats.revenue)}</p></div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                <div class="${cardCls} p-3.5"><span class="text-slate-500">সার্ভার AI API কল</span><p class="text-base font-bold font-mono mt-1">${stats.apiCalls}</p></div>
+                <div class="${cardCls} p-3.5"><span class="text-slate-500">গড় রেসপন্স সময়</span><p class="text-base font-bold font-mono mt-1">${stats.avgMs} ms</p></div>
+                <div class="${cardCls} p-3.5"><span class="text-slate-500">API এরর সংখ্যা</span><p class="text-base font-bold font-mono ${stats.apiErrors ? 'text-red-600' : ''} mt-1">${stats.apiErrors}</p></div>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+                <div class="${cardCls} p-4 space-y-2">
+                  <h4 class="font-bold text-sm">সবচেয়ে বেশি সাজেস্ট হওয়া পণ্য</h4>
+                  ${stats.topRecommended.length ? stats.topRecommended.map(([name, cnt]) => `<div class="flex justify-between gap-2 py-1 border-b dark:border-slate-800"><span class="truncate">${escapeHtml(name)}</span><strong class="font-mono shrink-0">${cnt}x</strong></div>`).join('') : '<p class="text-slate-400">এখনো কোনো সাজেশন রেকর্ড হয়নি।</p>'}
+                </div>
+                <div class="${cardCls} p-4 space-y-2">
+                  <h4 class="font-bold text-sm">কাস্টমারদের সাধারণ প্রশ্ন</h4>
+                  ${stats.topFaqs.length ? stats.topFaqs.map(([q, cnt]) => `<div class="flex justify-between gap-2 py-1 border-b dark:border-slate-800"><span class="truncate">${escapeHtml(q)}</span><strong class="font-mono shrink-0">${cnt}x</strong></div>`).join('') : '<p class="text-slate-400">এখনো কোনো প্রশ্ন রেকর্ড হয়নি।</p>'}
+                </div>
+                <div class="${cardCls} p-4 space-y-2">
+                  <h4 class="font-bold text-sm">স্টকে না থাকা / উত্তর না পাওয়া প্রশ্ন</h4>
+                  ${stats.unansweredList.length ? stats.unansweredList.map(u => `<div class="py-1 border-b dark:border-slate-800 truncate">${escapeHtml(u.query || '')}</div>`).join('') : '<p class="text-slate-400">কোনো আনঅ্যান্সার্ড প্রশ্ন নেই।</p>'}
+                </div>
+              </div>
+            </div>
+          ` : `
+          <form onsubmit="handleAdminSaveAiSalesConfig(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6 text-xs sm:text-sm">
+            <div class="lg:col-span-7 ${cardCls} p-5 space-y-4">
+              ${subTab === 'knowledge' ? `
+                <h3 class="font-bold text-base border-b dark:border-slate-800 pb-2">AI নলেজ বেজ (Store Knowledge Base)</h3>
+                <p class="text-xs text-slate-500">এখানে দেওয়া নীতিমালা ও তথ্য অনুসরণ করেই AI ক্রেতাদের প্রশ্নের উত্তর দেবে।</p>
+                <div class="space-y-3 text-xs">
+                  <div><label class="block font-semibold mb-1">স্টোর ও শোরুম তথ্য (Store Information)</label><textarea id="kb-store" rows="2" class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800">${escapeHtml(kb.storeInfo || '')}</textarea></div>
+                  <div><label class="block font-semibold mb-1">ডেলিভারি পলিসি (Delivery Policy)</label><textarea id="kb-delivery" rows="2" class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800">${escapeHtml(kb.deliveryPolicy || '')}</textarea></div>
+                  <div><label class="block font-semibold mb-1">রিটার্ন ও রিপ্লেসমেন্ট পলিসি (Return Policy)</label><textarea id="kb-return" rows="2" class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800">${escapeHtml(kb.returnPolicy || '')}</textarea></div>
+                  <div><label class="block font-semibold mb-1">ওয়ারেন্টি পলিসি (Warranty Policy)</label><textarea id="kb-warranty" rows="2" class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800">${escapeHtml(kb.warrantyPolicy || '')}</textarea></div>
+                  <div><label class="block font-semibold mb-1">পেমেন্ট ও ১৩% অ্যাডভান্স পলিসি (Payment Policy)</label><textarea id="kb-payment" rows="2" class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800">${escapeHtml(kb.paymentPolicy || '')}</textarea></div>
+                  <div><label class="block font-semibold mb-1">সাধারণ প্রশ্নোত্তর (FAQs)</label><textarea id="kb-faqs" rows="2" class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800">${escapeHtml(kb.faqs || '')}</textarea></div>
+                  <div><label class="block font-semibold mb-1">স্পেশাল অফার (Special Offers)</label><textarea id="kb-offers" rows="2" class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800">${escapeHtml(kb.specialOffers || '')}</textarea></div>
+                  <div><label class="block font-semibold mb-1">বিক্রয় নির্দেশনা (Product Selling Instructions)</label><textarea id="kb-selling" rows="2" class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800">${escapeHtml(kb.sellingInstructions || '')}</textarea></div>
+                </div>
+              ` : `
+                <label class="flex items-center justify-between p-3 rounded-xl border dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
+                  <span class="font-semibold">ইউজার ওয়েবসাইটে AI সেলসম্যান সক্রিয় রাখুন</span>
+                  <input type="checkbox" id="ai-enabled" ${cfg.enabled !== false ? 'checked' : ''} class="w-4 h-4 accent-[#0E9A4D]" />
+                </label>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div><label class="block text-xs font-semibold mb-1">সেলসম্যানের নাম *</label><input id="ai-name" required value="${escapeHtml(cfg.agentName || 'তানভীর')}" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800" /></div>
+                  <div><label class="block text-xs font-semibold mb-1">পদবি / পরিচয়</label><input id="ai-role" value="${escapeHtml(cfg.agentRole || 'পার্সোনাল শপিং কনসালট্যান্ট')}" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800" /></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">কথোপকথনের ধরন (Sales Style)</label>
+                    <select id="ai-style" class="w-full h-9 px-2.5 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+                      <option value="persuasive_friendly" ${cfg.salesStyle === 'persuasive_friendly' ? 'selected' : ''}>বন্ধুত্বপূর্ণ কনভার্সন এক্সপার্ট</option>
+                      <option value="balanced_advisor" ${cfg.salesStyle === 'balanced_advisor' ? 'selected' : ''}>সৎ ও যত্নশীল পরামর্শদাতা</option>
+                      <option value="premium_concise" ${cfg.salesStyle === 'premium_concise' ? 'selected' : ''}>সংক্ষিপ্ত ও প্রিমিয়াম কনসালট্যান্ট</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold mb-1">ভাষার ধরন (Language Style)</label>
+                    <select id="ai-lang-style" class="w-full h-9 px-2.5 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+                      <option value="bangla_english_mix" ${cfg.languageStyle !== 'pure_bengali' ? 'selected' : ''}>বাংলা + প্রয়োজনীয় ইংরেজি (স্বাভাবিক)</option>
+                      <option value="pure_bengali" ${cfg.languageStyle === 'pure_bengali' ? 'selected' : ''}>প্রাঞ্জল বাংলা</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                  <div>
+                    <label class="block font-semibold mb-1">উত্তরের দৈর্ঘ্য</label>
+                    <select id="ai-reply-len" class="w-full h-9 px-2 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800">
+                      <option value="concise" ${cfg.replyLength !== 'detailed' ? 'selected' : ''}>সংক্ষিপ্ত</option>
+                      <option value="detailed" ${cfg.replyLength === 'detailed' ? 'selected' : ''}>বিস্তারিত</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold mb-1">বন্ধুত্বপূর্ণ মাত্রা</label>
+                    <select id="ai-friendly" class="w-full h-9 px-2 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800">
+                      <option value="high" ${cfg.friendlyLevel !== 'medium' ? 'selected' : ''}>উচ্চ (Warm)</option>
+                      <option value="medium" ${cfg.friendlyLevel === 'medium' ? 'selected' : ''}>স্বাভাবিক</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold mb-1">বিক্রয় ভঙ্গি</label>
+                    <select id="ai-aggr" class="w-full h-9 px-2 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800">
+                      <option value="consultative" ${cfg.salesAggressiveness === 'consultative' ? 'selected' : ''}>পরামর্শমূলক</option>
+                      <option value="proactive" ${cfg.salesAggressiveness === 'proactive' ? 'selected' : ''}>সক্রিয়</option>
+                      <option value="soft" ${cfg.salesAggressiveness === 'soft' ? 'selected' : ''}>নরম/সহজ</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold mb-1">সাজেশন লিমিট</label>
+                    <input id="ai-rec-limit" type="number" min="1" max="6" value="${Number(cfg.recommendationLimit || 3)}" class="w-full h-9 px-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800 font-mono" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold mb-1">ফলো-আপ আচরণ (Follow-up Behavior)</label>
+                  <select id="ai-followup" class="w-full h-9 px-2.5 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+                    <option value="single_question" ${cfg.followUpBehavior !== 'none' ? 'selected' : ''}>একবারে কেবল একটি সহজ প্রাসঙ্গিক প্রশ্ন করবে</option>
+                    <option value="none" ${cfg.followUpBehavior === 'none' ? 'selected' : ''}>প্রয়োজন না হলে প্রশ্ন করবে না</option>
+                  </select>
+                </div>
+
+                <div><label class="block text-xs font-semibold mb-1">বিশেষ অফার / প্রায়োরিটি পিচ</label><textarea id="ai-pitch" rows="2" class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800 text-xs">${escapeHtml(cfg.priorityPitch || '')}</textarea></div>
+                <div><label class="block text-xs font-semibold mb-1">কাস্টম সেলস নির্দেশনা (Custom Instructions)</label><textarea id="ai-custom-inst" rows="2" placeholder="যেমন: ক্রেতা জুতা চাইলে শুধু জুতা দেখাবে..." class="w-full p-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800 text-xs">${escapeHtml(cfg.customInstructions || '')}</textarea></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                  <label class="flex items-center gap-2 p-2.5 rounded-lg border dark:border-slate-800 cursor-pointer"><input type="checkbox" id="ai-personalize" ${cfg.personalizeByBehavior !== false ? 'checked' : ''} class="accent-[#0E9A4D]" /><span>ইউজার আচরণ মনে রাখবে</span></label>
+                  <label class="flex items-center gap-2 p-2.5 rounded-lg border dark:border-slate-800 cursor-pointer"><input type="checkbox" id="ai-inchat-order" ${cfg.allowInChatOrder !== false ? 'checked' : ''} class="accent-[#0E9A4D]" /><span>চ্যাটেই অর্ডার নিবে</span></label>
+                  <label class="flex items-center gap-2 p-2.5 rounded-lg border dark:border-slate-800 cursor-pointer"><input type="checkbox" id="ai-coupon" ${cfg.autoSuggestCoupon !== false ? 'checked' : ''} class="accent-[#0E9A4D]" /><span>প্রয়োজনে কুপন সাজেস্ট</span></label>
+                </div>
+              `}
+              <button type="submit" class="w-full h-10 rounded-lg bg-[#0E9A4D] hover:bg-[#0A7A3C] text-white font-bold text-sm">সব AI সেটিংস সেভ করুন ও লাইভ করুন</button>
+            </div>
+
+            <div class="lg:col-span-5 space-y-4">
+              <div class="${cardCls} p-5 space-y-3.5 text-xs">
+                <div class="flex items-center justify-between gap-2 border-b dark:border-slate-800 pb-2">
+                  <h3 class="font-bold text-sm">AI মডেল ও ব্যাকএন্ড সার্ভার</h3>
+                  <button type="button" onclick="refreshAiServerStatus()" class="text-[11px] font-bold text-[#0E9A4D] hover:underline">↻ স্ট্যাটাস চেক</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block font-semibold mb-1">AI Provider</label>
+                    <select id="ai-provider" class="w-full h-9 px-2 rounded-lg border dark:border-slate-700 bg-white dark:bg-slate-800">
+                      <option value="auto" ${cfg.provider === 'auto' ? 'selected' : ''}>Auto (Gemini / OpenRouter)</option>
+                      <option value="gemini" ${cfg.provider === 'gemini' ? 'selected' : ''}>Gemini (Google)</option>
+                      <option value="openrouter" ${cfg.provider === 'openrouter' ? 'selected' : ''}>OpenRouter</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold mb-1">AI Model Name</label>
+                    <input id="ai-model-name" value="${escapeHtml(cfg.modelName || 'gemini-4-hydrogen')}" placeholder="gemini-4-hydrogen বা openrouter/auto" class="w-full h-9 px-2.5 rounded-lg border dark:border-slate-700 dark:bg-slate-800 font-mono" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <div><label class="block font-semibold mb-1">Temperature</label><input id="ai-temp" type="number" step="0.05" min="0" max="1.2" value="${Number(cfg.temperature ?? 0.55)}" class="w-full h-9 px-2 rounded-lg border dark:border-slate-700 dark:bg-slate-800 font-mono" /></div>
+                  <div><label class="block font-semibold mb-1">Max Tokens</label><input id="ai-max-tokens" type="number" min="150" max="2000" value="${Number(cfg.maxTokens ?? 750)}" class="w-full h-9 px-2 rounded-lg border dark:border-slate-700 dark:bg-slate-800 font-mono" /></div>
+                  <div><label class="block font-semibold mb-1">Timeout (ms)</label><input id="ai-timeout" type="number" min="3000" max="30000" step="500" value="${Number(cfg.timeoutMs ?? 20000)}" class="w-full h-9 px-2 rounded-lg border dark:border-slate-700 dark:bg-slate-800 font-mono" /></div>
+                </div>
+
+                <div>
+                  <label class="block font-semibold mb-1">AI API URL / Server Endpoint (ঐচ্ছিক)</label>
+                  <input id="ai-api-base-url" type="url" value="${escapeHtml(cfg.apiBaseUrl || '')}" placeholder="https://your-ai-server.com (খালি রাখলে একই ডোমেইন)" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800 font-mono" />
+                </div>
+
+                <div>
+                  <label class="block font-semibold mb-1">AI API Endpoint Path</label>
+                  <input id="ai-api-path" value="${escapeHtml(cfg.apiEndpointPath || '/api/ai-sales')}" class="w-full h-9 px-3 rounded-lg border dark:border-slate-700 dark:bg-slate-800 font-mono" />
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border dark:border-slate-700 space-y-1.5">
+                  <p class="font-bold">সার্ভার API Key নিরাপত্তা (Masked Server Status)</p>
+                  <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">নিরাপত্তার জন্য API Key ব্রাউজার/অ্যাডমিন HTML-এ সংরক্ষণ না করে কেবল ব্যাকএন্ড সার্ভারের <strong>Settings &gt; Secrets</strong> (<span class="font-mono">GEMINI_API_KEY</span> বা <span class="font-mono">OPENROUTER_API_KEY</span>)-এ রাখা হয়।</p>
+                  ${srv ? (srv.staticHost ? `<p class="text-[11px] text-amber-700 font-semibold">● স্ট্যাটিক হোস্টিং: বিল্ট-ইন স্মার্ট সেলসম্যান চালু</p>` : (srv.reachable ? `<p class="text-[11px] font-semibold text-[#0E9A4D]">● Gemini Key: ${srv.providers && srv.providers.geminiConfigured ? 'যুক্ত আছে (••••••)' : 'নেই'} · OpenRouter Key: ${srv.providers && srv.providers.openrouterConfigured ? 'যুক্ত আছে (••••••)' : 'নেই'}</p>` : `<p class="text-[11px] text-amber-700 font-semibold">● ব্যাকএন্ড সার্ভার পাওয়া যায়নি</p>`)) : '<p class="text-[11px] text-slate-400">“স্ট্যাটাস চেক” বা “Test AI Connection” চাপুন</p>'}
+                </div>
+
+                <button type="button" onclick="testAiConnection()" class="w-full h-9 rounded-lg border-2 border-[#0E9A4D] text-[#0E9A4D] hover:bg-emerald-50 dark:hover:bg-emerald-950 font-bold text-xs">🔌 Test AI Connection</button>
+                ${testRes ? (testRes.testing ? `<div class="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs">সংযোগ পরীক্ষা চলছে...</div>` : `<div class="p-2.5 rounded-lg border text-xs ${testRes.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-800'}"><p class="font-bold">${escapeHtml(testRes.label)}</p><p class="text-[11px] mt-0.5">${escapeHtml(testRes.detail || '')}</p></div>`) : ''}
+              </div>
+            </div>
+          </form>
+          `}
         </div>
       `;
     }
@@ -2164,20 +2448,55 @@
     async function handleAdminSaveAiSalesConfig(e) {
       e.preventDefault();
       state._pendingRender = false;
+      const prev = (state.settings && state.settings.aiSalesConfig) || DEFAULT_SETTINGS.aiSalesConfig;
+      const prevKb = prev.knowledgeBase || DEFAULT_SETTINGS.aiSalesConfig.knowledgeBase;
+      const val = (id, fb) => {
+        const el = document.getElementById(id);
+        return el ? el.value : fb;
+      };
+      const chk = (id, fb) => {
+        const el = document.getElementById(id);
+        return el ? el.checked : fb;
+      };
+
       const aiSalesConfig = {
-        enabled: document.getElementById('ai-enabled').checked,
-        agentName: document.getElementById('ai-name').value.trim() || 'তানভীর',
-        agentRole: document.getElementById('ai-role').value.trim() || 'পার্সোনাল শপিং কনসালট্যান্ট',
-        salesStyle: document.getElementById('ai-style').value,
-        priorityPitch: document.getElementById('ai-pitch').value.trim(),
-        personalizeByBehavior: document.getElementById('ai-personalize').checked,
-        allowInChatOrder: document.getElementById('ai-inchat-order').checked,
-        autoSuggestCoupon: document.getElementById('ai-coupon').checked,
-        apiBaseUrl: (document.getElementById('ai-api-base-url')?.value || '').trim().replace(/\/+$/, '')
+        ...prev,
+        enabled: chk('ai-enabled', prev.enabled !== false),
+        agentName: String(val('ai-name', prev.agentName || 'তানভীর')).trim() || 'তানভীর',
+        agentRole: String(val('ai-role', prev.agentRole || 'পার্সোনাল শপিং কনসালট্যান্ট')).trim() || 'পার্সোনাল শপিং কনসালট্যান্ট',
+        salesStyle: val('ai-style', prev.salesStyle || 'persuasive_friendly'),
+        languageStyle: val('ai-lang-style', prev.languageStyle || 'bangla_english_mix'),
+        replyLength: val('ai-reply-len', prev.replyLength || 'concise'),
+        friendlyLevel: val('ai-friendly', prev.friendlyLevel || 'high'),
+        salesAggressiveness: val('ai-aggr', prev.salesAggressiveness || 'consultative'),
+        recommendationLimit: Math.min(6, Math.max(1, Number(val('ai-rec-limit', prev.recommendationLimit || 3)))),
+        followUpBehavior: val('ai-followup', prev.followUpBehavior || 'single_question'),
+        priorityPitch: String(val('ai-pitch', prev.priorityPitch || '')).trim(),
+        customInstructions: String(val('ai-custom-inst', prev.customInstructions || '')).trim(),
+        personalizeByBehavior: chk('ai-personalize', prev.personalizeByBehavior !== false),
+        allowInChatOrder: chk('ai-inchat-order', prev.allowInChatOrder !== false),
+        autoSuggestCoupon: chk('ai-coupon', prev.autoSuggestCoupon !== false),
+        provider: val('ai-provider', prev.provider || 'auto'),
+        modelName: String(val('ai-model-name', prev.modelName || 'gemini-4-hydrogen')).trim() || 'gemini-4-hydrogen',
+        temperature: Math.min(1.2, Math.max(0, Number(val('ai-temp', prev.temperature ?? 0.55)))),
+        maxTokens: Math.min(2000, Math.max(150, Number(val('ai-max-tokens', prev.maxTokens ?? 750)))),
+        timeoutMs: Math.min(30000, Math.max(3000, Number(val('ai-timeout', prev.timeoutMs ?? 20000)))),
+        apiBaseUrl: String(val('ai-api-base-url', prev.apiBaseUrl || '')).trim().replace(/\/+$/, ''),
+        apiEndpointPath: String(val('ai-api-path', prev.apiEndpointPath || '/api/ai-sales')).trim() || '/api/ai-sales',
+        knowledgeBase: {
+          storeInfo: String(val('kb-store', prevKb.storeInfo || '')).trim(),
+          deliveryPolicy: String(val('kb-delivery', prevKb.deliveryPolicy || '')).trim(),
+          returnPolicy: String(val('kb-return', prevKb.returnPolicy || '')).trim(),
+          warrantyPolicy: String(val('kb-warranty', prevKb.warrantyPolicy || '')).trim(),
+          paymentPolicy: String(val('kb-payment', prevKb.paymentPolicy || '')).trim(),
+          faqs: String(val('kb-faqs', prevKb.faqs || '')).trim(),
+          specialOffers: String(val('kb-offers', prevKb.specialOffers || '')).trim(),
+          sellingInstructions: String(val('kb-selling', prevKb.sellingInstructions || '')).trim()
+        }
       };
       await AdminService.saveSettings({ aiSalesConfig });
       renderAdmin();
-      showToast('AI সেলসম্যান সেটিংস সেভ ও লাইভ হয়েছে!');
+      showToast('AI সেলসম্যান V2 সেটিংস সেভ ও লাইভ হয়েছে!');
     }
     function downloadCsv(filename, rows) {
       const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
