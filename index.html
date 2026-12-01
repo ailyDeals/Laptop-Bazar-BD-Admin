@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Laptop Bazar BD Admin </title>
+  <title>Laptop Bazar BD — Enterprise Marketplace Admin Panel</title>
   <meta name="description" content="Laptop Bazar BD সম্পূর্ণ ই-কমার্স, VIP মেম্বারশিপ ও এআই সেলসম্যান অ্যাডমিন প্যানেল" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0F172A" />
@@ -290,7 +290,7 @@
       products: [], categories: [], brands: [], banners: [], homepageSections: [],
       orders: [], mysteryBoxOrders: [], coupons: [], membershipRequests: [], members: [],
       vendors: [], sellerPayouts: [],
-      warehouses: [], stockLedger: [], deliveries: [], reviews: [], qna: [],
+      warehouses: [], stockLedger: [], deliveries: [], reviews: [], productQuestions: [], qna: [],
       returns: [], supportTickets: [], notifications: [], users: [], sellRequests: [],
       priceAlerts: [], auditLogs: [], aiAnalytics: [],
       aiSubTab: 'config',
@@ -455,7 +455,7 @@
         products: [], categories: DEFAULT_CATEGORIES, brands: DEFAULT_BRANDS, banners: DEFAULT_BANNERS,
         homepageSections: DEFAULT_SECTIONS, warehouses: DEFAULT_WAREHOUSES, coupons: DEFAULT_COUPONS,
         membershipRequests: [], members: [],
-        settings: DEFAULT_SETTINGS, orders: [], mysteryBoxOrders: [], reviews: [], qna: [],
+        settings: DEFAULT_SETTINGS, orders: [], mysteryBoxOrders: [], reviews: [], productQuestions: [], qna: [],
         returns: [], supportTickets: [], notifications: [], users: [], vendors: [], sellerPayouts: [],
         stockLedger: [], deliveries: [], sellRequests: [], priceAlerts: [], auditLogs: []
       };
@@ -502,7 +502,8 @@
       state.stockLedger = (db.stockLedger || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       state.deliveries = (db.deliveries || []).slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
       state.reviews = (db.reviews || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      state.qna = (db.qna || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      state.productQuestions = mergeCollectionArrays(db.qna || [], db.productQuestions || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      state.qna = state.productQuestions;
       state.returns = (db.returns || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       state.supportTickets = (db.supportTickets || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       state.notifications = (db.notifications || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -567,7 +568,7 @@
       },
       async init() {
         syncStateFromSandbox();
-        if (bc) bc.onmessage = (ev) => { if (ev.data && ev.data.type === 'DB_UPDATED') syncStateFromSandbox(); };
+        if (bc) bc.onmessage = (ev) => { if (ev.data && (ev.data.type === 'DB_UPDATED' || ev.data.type === 'db_updated')) syncStateFromSandbox(); };
         window.addEventListener('storage', (ev) => { if (ev.key === STORAGE_KEYS.DB) syncStateFromSandbox(); });
         refreshAiServerStatus();
 
@@ -637,7 +638,7 @@
         sub('stockLedger', v => { state.stockLedger = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
         sub('deliveries', v => { state.deliveries = v; }, (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0), true);
         sub('reviews', v => { state.reviews = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
-        sub('qna', v => { state.qna = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
+        sub('productQuestions', v => { state.productQuestions = v; state.qna = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
         sub('returns', v => { state.returns = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
         sub('supportTickets', v => { state.supportTickets = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
         sub('notifications', v => { state.notifications = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
@@ -712,7 +713,9 @@
         await this.tryCloudWrite(async () => {
           await fbDb.collection(col).doc(id).set(mergedDoc, { merge: true });
           if (nextHiddenDefaults) {
-            await fbDb.collection('settings').doc('storeConfig').set({ hiddenDefaults: nextHiddenDefaults, settingsUpdatedAt: Date.now() }, { merge: true });
+            const hdPayload = { hiddenDefaults: nextHiddenDefaults, settingsUpdatedAt: Date.now(), updatedAt: Date.now() };
+            await fbDb.collection('settings').doc('storeConfig').set(hdPayload, { merge: true });
+            await fbDb.collection('settings').doc('siteConfig').set(hdPayload, { merge: true });
           }
         });
       },
@@ -732,7 +735,9 @@
         await this.tryCloudWrite(async () => {
           await fbDb.collection(col).doc(id).delete();
           if (nextHiddenDefaults) {
-            await fbDb.collection('settings').doc('storeConfig').set({ hiddenDefaults: nextHiddenDefaults, settingsUpdatedAt: Date.now() }, { merge: true });
+            const hdPayload = { hiddenDefaults: nextHiddenDefaults, settingsUpdatedAt: Date.now(), updatedAt: Date.now() };
+            await fbDb.collection('settings').doc('storeConfig').set(hdPayload, { merge: true });
+            await fbDb.collection('settings').doc('siteConfig').set(hdPayload, { merge: true });
           }
         });
       },
@@ -1242,7 +1247,7 @@
     function renderOrdersListHtml(filtered) {
       const steps = ['Pending Payment Verification', 'Advance Received', 'Processing', 'Shipped', 'Delivered', 'Cancelled', 'Returned'];
       if (!filtered.length) return `<p class="text-sm text-slate-500 py-8 text-center">কোনো অর্ডার পাওয়া যায়নি।</p>`;
-      return `<div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[820px]"><thead><tr class="border-b dark:border-slate-800 text-slate-500 bg-slate-50 dark:bg-slate-800/50"><th class="p-3">Order & Date</th><th class="p-3">Customer & Delivery</th><th class="p-3">Payment Breakdown</th><th class="p-3">Proof & Snapshot</th><th class="p-3">Status Control</th></tr></thead><tbody class="divide-y dark:divide-slate-800">${filtered.map(o => `<tr class="align-top"><td class="p-3"><strong class="font-mono tabular-nums block">${escapeHtml(o.orderId)}</strong><span class="text-[11px] text-slate-500">${new Date(o.createdAt).toLocaleString()}</span><div class="text-[10px] text-slate-400 mt-0.5">${(o.items || []).length} items${o.vipCardNumber ? ` · <span class="text-amber-600 font-bold">👑 ${escapeHtml(o.vipCardNumber)}</span>` : ''}</div></td><td class="p-3"><strong>${escapeHtml(o.customerName)}</strong><p class="font-mono tabular-nums text-slate-600 dark:text-slate-300">${escapeHtml(o.phone)}</p><p class="text-[11px] text-slate-500">${escapeHtml(o.address)}, ${escapeHtml(o.thana)}, ${escapeHtml(o.district)}</p></td><td class="p-3 font-mono tabular-nums"><div>Total: <strong>${formatBDT(o.totalAmount)}</strong></div>${o.memberDiscount ? `<div class="text-amber-600 font-bold">VIP Save: -${formatBDT(o.memberDiscount)}</div>` : ''}<div class="text-[#0E9A4D] font-bold">Adv (${o.advancePercent ?? 13}%): ${formatBDT(o.advanceAmount)}</div><div class="text-[#EA580C]">COD: ${formatBDT(o.remainingAmount)}</div></td><td class="p-3"><div class="font-semibold">${escapeHtml(o.paymentMethod)} · <span class="font-mono">${escapeHtml(o.senderNumber)}</span></div><div class="text-[11px]">TrxID: <strong class="font-mono">${escapeHtml(o.trxId)}</strong></div><div class="text-[10px] text-slate-400">${o.paymentSnapshot && o.paymentSnapshot.verified ? '✓ Verified' : '⏳ Pending Check'}</div></td><td class="p-3 space-y-1.5"><select onchange="handleAdminOrderStatusChange('${escapeHtml(o.orderId)}', this.value)" class="w-full h-8 px-2 rounded border dark:border-slate-700 text-xs font-semibold bg-white dark:bg-slate-800">${steps.map(st => `<option value="${escapeHtml(st)}" ${o.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}</select>${o.status === 'Pending Payment Verification' ? `<button type="button" onclick="handleVerifyPayment('${escapeHtml(o.orderId)}', true)" class="w-full h-7 rounded bg-[#0E9A4D] text-white text-[11px] font-bold">✓ পেমেন্ট ভেরিফাই</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+      return `<div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[820px]"><thead><tr class="border-b dark:border-slate-800 text-slate-500 bg-slate-50 dark:bg-slate-800/50"><th class="p-3">Order & Date</th><th class="p-3">Customer & Delivery</th><th class="p-3">Payment Breakdown</th><th class="p-3">Proof & Snapshot</th><th class="p-3">Status Control</th></tr></thead><tbody class="divide-y dark:divide-slate-800">${filtered.map(o => `<tr class="align-top"><td class="p-3"><strong class="font-mono tabular-nums block">${escapeHtml(o.orderId || o.id)}</strong><span class="text-[11px] text-slate-500">${new Date(o.createdAt || Date.now()).toLocaleString()}</span><div class="text-[10px] text-slate-400 mt-0.5">${(o.items || []).length} items${(o.vipCardNumber || o.memberCardNumber) ? ` · <span class="text-amber-600 font-bold">👑 ${escapeHtml(o.vipCardNumber || o.memberCardNumber)}</span>` : ''}</div></td><td class="p-3"><strong>${escapeHtml(o.customerName)}</strong><p class="font-mono tabular-nums text-slate-600 dark:text-slate-300">${escapeHtml(o.phone)}</p><p class="text-[11px] text-slate-500">${escapeHtml(o.address || '')}${o.thana ? ', ' + escapeHtml(o.thana) : ''}${o.district ? ', ' + escapeHtml(o.district) : ''}</p></td><td class="p-3 font-mono tabular-nums"><div>Total: <strong>${formatBDT(o.totalAmount)}</strong></div>${o.memberDiscount ? `<div class="text-amber-600 font-bold">VIP Save: -${formatBDT(o.memberDiscount)}</div>` : ''}<div class="text-[#0E9A4D] font-bold">Adv (${o.advancePercent ?? 13}%): ${formatBDT(o.advanceAmount)}</div><div class="text-[#EA580C]">COD: ${formatBDT(o.remainingAmount)}</div></td><td class="p-3"><div class="font-semibold">${escapeHtml(o.paymentMethod || 'COD')} · <span class="font-mono">${escapeHtml(o.senderNumber || o.phone || '')}</span></div><div class="text-[11px]">TrxID: <strong class="font-mono">${escapeHtml(o.trxId || 'N/A')}</strong></div><div class="text-[10px] text-slate-400">${o.paymentSnapshot && o.paymentSnapshot.verified ? '✓ Verified' : '⏳ Pending Check'}</div></td><td class="p-3 space-y-1.5"><select onchange="handleAdminOrderStatusChange('${escapeHtml(o.orderId || o.id)}', this.value)" class="w-full h-8 px-2 rounded border dark:border-slate-700 text-xs font-semibold bg-white dark:bg-slate-800">${steps.map(st => `<option value="${escapeHtml(st)}" ${o.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}</select>${o.status === 'Pending Payment Verification' ? `<button type="button" onclick="handleVerifyPayment('${escapeHtml(o.orderId || o.id)}', true)" class="w-full h-7 rounded bg-[#0E9A4D] text-white text-[11px] font-bold">✓ পেমেন্ট ভেরিফাই</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
     }
     function updateAdminOrdersOnly() {
       const filtered = getFilteredAdminOrders();
@@ -2205,21 +2210,65 @@
     async function handleAdminAdjustStock(productId, delta) {
       const p = state.products.find(x => x.id === productId);
       if (!p) return;
-      const next = Math.max(0, Number(p.stock || 0) + delta);
+      const next = Math.max(0, Number(p.stock || 0) + Number(delta));
       await AdminService.setDoc('products', productId, { ...p, stock: next, updatedAt: Date.now() });
+      const ledId = 'led_' + Date.now();
+      await AdminService.setDoc('stockLedger', ledId, {
+        id: ledId,
+        productId,
+        productName: p.name,
+        type: delta >= 0 ? 'RESTOCK' : 'ADJUST',
+        delta: Number(delta),
+        referenceId: p.sku || productId,
+        note: 'Admin Quick Adjust',
+        createdAt: Date.now()
+      });
       showToast(`${p.name} স্টক: ${next}`, 'info');
       renderAdmin();
     }
+    const adjustProductStock = handleAdminAdjustStock;
 
-    async function handleAdminOrderDecision(orderId, approve) {
+    async function handleAdminOrderStatusChange(orderId, nextStatus) {
       const o = state.orders.find(x => x.orderId === orderId || x.id === orderId);
-      if (!o) return;
-      const nextStatus = approve ? (Number(o.remainingAmount || 0) === 0 ? 'Paid & Processing' : 'Advance Received') : 'Cancelled';
-      await AdminService.setDoc('orders', o.id || o.orderId, { ...o, status: nextStatus, updatedAt: Date.now() });
-      await AdminService.addAuditLog('Order Payment Decision', `${o.orderId} -> ${nextStatus}`);
-      showToast(`অর্ডার ${o.orderId}: ${nextStatus}`, approve ? 'success' : 'error');
+      if (!o || !nextStatus) return;
+      const verifiedStatuses = ['Advance Received', 'Processing', 'Shipped', 'Delivered'];
+      const paymentSnapshot = {
+        ...(o.paymentSnapshot || {}),
+        verified: verifiedStatuses.includes(nextStatus) ? true : Boolean(o.paymentSnapshot && o.paymentSnapshot.verified)
+      };
+      await AdminService.setDoc('orders', o.id || o.orderId, {
+        ...o,
+        status: nextStatus,
+        paymentSnapshot,
+        updatedAt: Date.now()
+      });
+      await AdminService.addAuditLog('Order Status Update', `${o.orderId || o.id} -> ${nextStatus}`);
+      showToast(`অর্ডার ${o.orderId || o.id}: ${nextStatus}`, 'success');
       renderAdmin();
     }
+
+    async function handleVerifyPayment(orderId, approve) {
+      const o = state.orders.find(x => x.orderId === orderId || x.id === orderId);
+      if (!o) return;
+      const nextStatus = approve ? (Number(o.remainingAmount || 0) === 0 ? 'Processing' : 'Advance Received') : 'Cancelled';
+      const paymentSnapshot = {
+        ...(o.paymentSnapshot || {}),
+        verified: Boolean(approve),
+        verifiedAt: approve ? Date.now() : null,
+        rejectedAt: approve ? null : Date.now()
+      };
+      await AdminService.setDoc('orders', o.id || o.orderId, {
+        ...o,
+        status: nextStatus,
+        paymentSnapshot,
+        updatedAt: Date.now()
+      });
+      await AdminService.addAuditLog('Order Payment Decision', `${o.orderId || o.id} -> ${nextStatus}`);
+      showToast(`অর্ডার ${o.orderId || o.id}: ${approve ? 'পেমেন্ট ভেরিফাই হয়েছে ✓' : 'বাতিল হয়েছে'}`, approve ? 'success' : 'error');
+      renderAdmin();
+    }
+    const handleAdminOrderDecision = handleVerifyPayment;
+
     async function handleAdminCourierUpdate(orderId) {
       const o = state.orders.find(x => x.orderId === orderId || x.id === orderId);
       if (!o) return;
@@ -2229,6 +2278,90 @@
       await AdminService.setDoc('orders', o.id || o.orderId, { ...o, status, courierName, trackingCode, updatedAt: Date.now() });
       await AdminService.addAuditLog('Order Logistics Update', `${o.orderId} -> ${status} (${courierName} ${trackingCode})`);
       showToast('অর্ডার স্ট্যাটাস আপডেট হয়েছে', 'success');
+      renderAdmin();
+    }
+
+    async function handleSaveDeliverySettings(e) {
+      e.preventDefault();
+      const inside = Number(document.getElementById('del-inside')?.value ?? 80);
+      const outside = Number(document.getElementById('del-outside')?.value ?? 150);
+      const ratesRaw = (document.getElementById('del-district-rates')?.value || '').trim();
+      const districtRates = {};
+      ratesRaw.split(',').forEach(pair => {
+        const parts = pair.split(':');
+        if (parts.length === 2) {
+          const k = parts[0].trim();
+          const v = Number(parts[1].trim());
+          if (k && !Number.isNaN(v)) districtRates[k] = v;
+        }
+      });
+      await AdminService.setDoc('settings', 'siteConfig', {
+        ...state.settings,
+        insideDhakaCharge: inside,
+        outsideDhakaCharge: outside,
+        districtRates: Object.keys(districtRates).length ? districtRates : (state.settings.districtRates || { Dhaka: inside }),
+        updatedAt: Date.now()
+      });
+      await AdminService.addAuditLog('Update Delivery Rates', `Inside ৳${inside}, Outside ৳${outside}`);
+      showToast('ডেলিভারি রেট সেভ হয়েছে!', 'success');
+      renderAdmin();
+    }
+
+    async function handleSaveOrderDelivery(orderId) {
+      const o = state.orders.find(x => x.orderId === orderId || x.id === orderId);
+      if (!o) return;
+      const trackingCode = (document.getElementById(`trk-${orderId}`)?.value || '').trim();
+      const dStatus = document.getElementById(`dstat-${orderId}`)?.value || 'Pending';
+      const existing = state.deliveries.find(d => d.orderId === orderId) || {};
+      const courierName = existing.courierName || o.courierName || 'Steadfast';
+      await AdminService.setDoc('deliveries', orderId, {
+        ...existing,
+        id: orderId,
+        orderId,
+        courierName,
+        trackingCode,
+        status: dStatus,
+        updatedAt: Date.now()
+      });
+      let nextOrderStatus = o.status;
+      if (dStatus === 'Delivered') nextOrderStatus = 'Delivered';
+      else if (dStatus === 'Returned') nextOrderStatus = 'Returned';
+      else if (['Booked', 'In Transit', 'Out for Delivery'].includes(dStatus) && !['Delivered', 'Cancelled', 'Returned'].includes(o.status)) {
+        nextOrderStatus = 'Shipped';
+      }
+      await AdminService.setDoc('orders', o.id || o.orderId, {
+        ...o,
+        courierName,
+        trackingCode,
+        deliveryStatus: dStatus,
+        status: nextOrderStatus,
+        updatedAt: Date.now()
+      });
+      await AdminService.addAuditLog('Order Shipment Update', `${orderId} -> ${dStatus} (${trackingCode || 'No code'})`);
+      showToast(`${orderId} কুরিয়ার আপডেট হয়েছে!`, 'success');
+      renderAdmin();
+    }
+
+    async function handleProcessReturn(returnId, status, restock = false) {
+      const r = state.returns.find(x => x.returnId === returnId || x.id === returnId);
+      if (!r) return;
+      await AdminService.setDoc('returns', r.id || r.returnId, { ...r, status, updatedAt: Date.now() });
+      if (restock) {
+        const ord = state.orders.find(o => o.orderId === r.orderId || o.id === r.orderId);
+        if (ord && Array.isArray(ord.items)) {
+          for (const item of ord.items) {
+            const p = state.products.find(x => x.id === item.productId);
+            if (p) {
+              await AdminService.setDoc('products', p.id, { ...p, stock: Number(p.stock || 0) + Number(item.qty || 1), updatedAt: Date.now() });
+            }
+          }
+        }
+        if (ord) {
+          await AdminService.setDoc('orders', ord.id || ord.orderId, { ...ord, status: 'Returned', updatedAt: Date.now() });
+        }
+      }
+      await AdminService.addAuditLog('Process Return', `${returnId} -> ${status}${restock ? ' + Restocked' : ''}`);
+      showToast(`রিটার্ন ${returnId}: ${status}`, status === 'Rejected' ? 'error' : 'success');
       renderAdmin();
     }
 
@@ -2321,8 +2454,8 @@
         price: Number(document.getElementById('mem-price').value || 499),
         discountPercent: Number(document.getElementById('mem-discount').value || 5),
         maxDiscountAmount: Number(document.getElementById('mem-maxdisc').value || 4000),
-        validityDays: Number(document.getElementById('mem-days').value || 365),
-        extraWarrantyDays: Number(document.getElementById('mem-war').value || 15),
+        validityDays: Number((document.getElementById('mem-validity') || document.getElementById('mem-days'))?.value || 365),
+        extraWarrantyDays: Number((document.getElementById('mem-warranty') || document.getElementById('mem-war'))?.value || 15),
         freeDelivery: document.getElementById('mem-freedel').checked,
         unlockFullCod: document.getElementById('mem-fullcod').checked,
         prioritySupport: document.getElementById('mem-priority').checked
