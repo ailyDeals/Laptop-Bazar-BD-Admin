@@ -1,16 +1,15 @@
 <!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<html lang="bn"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Laptop Bazar BD — Enterprise Marketplace Admin Panel</title>
-  <meta name="description" content="Laptop Bazar BD সম্পূর্ণ ই-কমার্স, VIP মেম্বারশিপ ও এআই সেলসম্যান অ্যাডমিন প্যানেল" />
-  <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#0F172A" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E9A4D'/%3E%3Cpath d='M16 20h32v20H16z' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3Cpath d='M10 44h44l-3 4H13l-3-4z' fill='%23F97316'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="description" content="Laptop Bazar BD সম্পূর্ণ ই-কমার্স, VIP মেম্বারশিপ ও এআই সেলসম্যান অ্যাডমিন প্যানেল">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E9A4D'/%3E%3Cpath d='M16 20h32v20H16z' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3Cpath d='M10 44h44l-3 4H13l-3-4z' fill='%23F97316'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -52,7 +51,7 @@
     @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .animate-in { animation: fadeSlideUp 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
-<script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+</head>
 <body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased transition-colors">
 
   <div id="toast-container" class="fixed top-3 left-3 right-3 sm:left-auto sm:right-4 z-[90] flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
@@ -64,7 +63,7 @@
     </div>
   </div>
 
-  <div id="admin-root" class="min-h-screen"></div>
+  <div id="admin-root" class="min-h-screen"><div class="p-10 text-center text-sm text-slate-500">লোড হচ্ছে...</div></div>
 
   <script>
     /* ==========================================================================
@@ -88,14 +87,14 @@
     );
 
     const DEFAULT_CATEGORIES = [
-      { id: 'cat-laptop', nameEn: 'Laptop', nameBn: 'ল্যাপটপ', slug: 'Laptop', order: 1, isActive: true, paymentRule: { mode: 'inherit' } },
-      { id: 'cat-computer', nameEn: 'Computer', nameBn: 'কম্পিউটার', slug: 'Computer', order: 2, isActive: true, paymentRule: { mode: 'inherit' } },
-      { id: 'cat-electronics', nameEn: 'Electronics', nameBn: 'ইলেকট্রনিক্স', slug: 'Electronics', order: 3, isActive: true, paymentRule: { mode: 'inherit' } },
-      { id: 'cat-mobile', nameEn: 'Mobile', nameBn: 'মোবাইল', slug: 'Mobile', order: 4, isActive: true, paymentRule: { mode: 'inherit' } },
-      { id: 'cat-accessories', nameEn: 'Accessories', nameBn: 'এক্সেসরিজ', slug: 'Accessories', order: 5, isActive: true, paymentRule: { mode: 'inherit' } },
-      { id: 'cat-security', nameEn: 'Security', nameBn: 'সিকিউরিটি', slug: 'Security', order: 6, isActive: true, paymentRule: { mode: 'inherit' } },
-      { id: 'cat-household', nameEn: 'Household', nameBn: 'হাউজহোল্ড', slug: 'Household', order: 7, isActive: true, paymentRule: { mode: 'inherit' } },
-      { id: 'cat-carbike', nameEn: 'Car & Bike', nameBn: 'কার ও বাইক', slug: 'Car & Bike', order: 8, isActive: true, paymentRule: { mode: 'inherit' } }
+      { id: 'cat-laptop', nameEn: 'Laptop', nameBn: 'ল্যাপটপ', slug: 'Laptop', icon: '💻', order: 1, isActive: true, paymentRule: { mode: 'inherit' } },
+      { id: 'cat-computer', nameEn: 'Computer', nameBn: 'কম্পিউটার', slug: 'Computer', icon: '🖥', order: 2, isActive: true, paymentRule: { mode: 'inherit' } },
+      { id: 'cat-electronics', nameEn: 'Electronics', nameBn: 'ইলেকট্রনিক্স', slug: 'Electronics', icon: '🔌', order: 3, isActive: true, paymentRule: { mode: 'inherit' } },
+      { id: 'cat-mobile', nameEn: 'Mobile', nameBn: 'মোবাইল', slug: 'Mobile', icon: '📱', order: 4, isActive: true, paymentRule: { mode: 'inherit' } },
+      { id: 'cat-accessories', nameEn: 'Accessories', nameBn: 'এক্সেসরিজ', slug: 'Accessories', icon: '⌨', order: 5, isActive: true, paymentRule: { mode: 'inherit' } },
+      { id: 'cat-security', nameEn: 'Security', nameBn: 'সিকিউরিটি', slug: 'Security', icon: '📷', order: 6, isActive: true, paymentRule: { mode: 'inherit' } },
+      { id: 'cat-household', nameEn: 'Household', nameBn: 'হাউজহোল্ড', slug: 'Household', icon: '🏠', order: 7, isActive: true, paymentRule: { mode: 'inherit' } },
+      { id: 'cat-carbike', nameEn: 'Car & Bike', nameBn: 'কার ও বাইক', slug: 'Car & Bike', icon: '🏍', order: 8, isActive: true, paymentRule: { mode: 'inherit' } }
     ];
 
     const DEFAULT_BRANDS = [
@@ -105,7 +104,10 @@
       { id: 'brd-apple', name: 'Apple', slug: 'Apple', country: 'USA', order: 4, isActive: true },
       { id: 'brd-asus', name: 'ASUS', slug: 'ASUS', country: 'Taiwan', order: 5, isActive: true },
       { id: 'brd-acer', name: 'Acer', slug: 'Acer', country: 'Taiwan', order: 6, isActive: true },
-      { id: 'brd-samsung', name: 'Samsung', slug: 'Samsung', country: 'South Korea', order: 7, isActive: true }
+      { id: 'brd-samsung', name: 'Samsung', slug: 'Samsung', country: 'South Korea', order: 7, isActive: true },
+      { id: 'brd-xiaomi', name: 'Xiaomi', slug: 'Xiaomi', country: 'China', order: 8, isActive: true },
+      { id: 'brd-hikvision', name: 'Hikvision', slug: 'Hikvision', country: 'Global', order: 9, isActive: true },
+      { id: 'brd-baseus', name: 'Baseus', slug: 'Baseus', country: 'Global', order: 10, isActive: true }
     ];
 
     const DEFAULT_BANNERS = [
@@ -119,7 +121,8 @@
       { id: 'sec-justin', key: 'just_in', titleBn: 'নতুন এসেছে (Just In)', titleEn: 'Just In Laptops', limit: 4, order: 2, isActive: true },
       { id: 'sec-hot', key: 'hot', titleBn: 'হট ডিলস (Hot Products)', titleEn: 'Hot Deals', limit: 4, order: 3, isActive: true },
       { id: 'sec-popular', key: 'popular', titleBn: 'জনপ্রিয় পণ্য (Popular)', titleEn: 'Popular Products', limit: 4, order: 4, isActive: true },
-      { id: 'sec-refurb', key: 'refurbished', titleBn: 'সার্টিফাইড ব্যবহৃত ও রিফার্বিশড', titleEn: 'Certified Used & Refurbished', limit: 4, order: 5, isActive: true }
+      { id: 'sec-refurb', key: 'refurbished', titleBn: 'সার্টিফাইড ব্যবহৃত ও রিফার্বিশড', titleEn: 'Certified Used & Refurbished', limit: 4, order: 5, isActive: true },
+      { id: 'sec-featured', key: 'featured', titleBn: 'বিশেষ নির্বাচিত ল্যাপটপ ও গ্যাজেট', titleEn: 'Featured Laptops & Gadgets', limit: 12, order: 6, isActive: true }
     ];
 
     const DEFAULT_WAREHOUSES = [
@@ -231,7 +234,8 @@
 
     const DEFAULT_COUPONS = [
       { id: 'cpn-laptop500', code: 'LAPTOP500', type: 'flat', value: 500, minOrderAmount: 15000, maxDiscount: 500, usageLimit: 500, usedCount: 12, applicableCategory: 'all', isActive: true },
-      { id: 'cpn-welcome200', code: 'WELCOME200', type: 'flat', value: 200, minOrderAmount: 2000, maxDiscount: 200, usageLimit: 1000, usedCount: 38, applicableCategory: 'all', isActive: true }
+      { id: 'cpn-welcome200', code: 'WELCOME200', type: 'flat', value: 200, minOrderAmount: 2000, maxDiscount: 200, usageLimit: 1000, usedCount: 38, applicableCategory: 'all', isActive: true },
+      { id: 'cpn-eid1000', code: 'EID1000', type: 'flat', value: 1000, minOrderAmount: 35000, maxDiscount: 1000, usageLimit: 50, usedCount: 0, applicableCategory: 'all', isActive: true }
     ];
 
     const READY_PRODUCT_IMAGES = [
@@ -270,13 +274,13 @@
       { id: 'prod-lenovo-ideapad-slim-3', name: 'Lenovo IdeaPad Slim 3 Ryzen 5 7520U 8GB LPDDR5 512GB SSD 15.6" FHD Laptop', brand: 'Lenovo', model: 'IdeaPad Slim 3', category: 'Laptop', price: 54500, oldPrice: 59900, condition: 'New', stock: 11, lowStockThreshold: 4, sku: 'LBB-LIPS3', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/laptops/lenovo-yoga-920/thumbnail.webp', 'https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/thumbnail.webp'], shortDesc: 'ছাত্র-ছাত্রী ও ফ্রিল্যান্সিং কাজের জন্য হালকা ও শক্তিশালী Lenovo IdeaPad Slim 3।', warranty: '২ বছরের অফিশিয়াল ব্র্যান্ড ওয়ারেন্টি', rating: 4.8, sellerCount: 4, isHot: false, isPopular: true, isFeatured: false, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, variants: [{ id: 'v-8-512', label: '8GB / 512GB Arctic Grey', price: 54500, stock: 11, sku: 'LBB-LIPS3-512' }], specs: { Processor: 'AMD Ryzen 5 7520U', RAM: '8GB LPDDR5', SSD: '512GB NVMe', Display: '15.6" FHD', Graphics: 'Radeon 610M', Warranty: '2 Years Official Warranty' }, createdAt: 1730000010000 },
       { id: 'prod-acer-aspire-5', name: 'Acer Aspire 5 Core i5 13th Gen 16GB RAM 512GB SSD 15.6" FHD Laptop', brand: 'Acer', model: 'Aspire 5 A515-58P', category: 'Laptop', price: 66900, oldPrice: 73500, condition: 'New', stock: 8, lowStockThreshold: 3, sku: 'LBB-ACA5', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/thumbnail.webp', 'https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/thumbnail.webp'], shortDesc: '১৩তম জেন Intel Core i5 ও ১৬জিবি DDR5 র‍্যামযুক্ত লেটেস্ট Acer Aspire 5।', warranty: '২ বছরের অফিশিয়াল ব্র্যান্ড ওয়ারেন্টি', rating: 4.8, sellerCount: 5, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, variants: [{ id: 'v-16-512', label: '16GB / 512GB Steel Gray', price: 66900, stock: 8, sku: 'LBB-ACA5-512' }], specs: { Processor: 'Intel Core i5-1335U', RAM: '16GB LPDDR5', SSD: '512GB NVMe', Display: '15.6" FHD IPS', Graphics: 'Intel Iris Xe', Warranty: '2 Years Official Warranty' }, createdAt: 1730000009000 },
       { id: 'prod-pc-ryzen-workstation', name: 'Ryzen 5 5600G Complete Desktop PC Set 16GB RAM 512GB NVMe + 22" IPS Monitor', brand: 'ASUS', model: 'ProStation R5', category: 'Computer', price: 38500, oldPrice: 43000, condition: 'New', stock: 10, lowStockThreshold: 3, sku: 'LBB-PCR5G', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/thumbnail.webp'], shortDesc: 'ফ্রিল্যান্সিং, অফিস ও গ্রাফিক্স কাজের জন্য রেডি কমপ্লিট ডেস্কটপ পিসি প্যাকেজ।', warranty: '৩ বছরের পার্টস ওয়ারেন্টি', rating: 4.9, sellerCount: 4, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, variants: [{ id: 'v-pc-16', label: '16GB / 512GB + 22" Monitor', price: 38500, stock: 10, sku: 'LBB-PCR5G-22' }], specs: { Processor: 'AMD Ryzen 5 5600G', RAM: '16GB 3200MHz', SSD: '512GB NVMe', Display: '22" Borderless IPS', Warranty: '3 Years Parts Warranty' }, createdAt: 1730000008000 },
-      { id: 'prod-iphone-x-64', name: 'Apple iPhone X / XS 64GB Official Mint Condition Smartphone (Factory Unlocked)', brand: 'Apple', model: 'iPhone X', category: 'Mobile', price: 24500, oldPrice: 28000, condition: 'Used', stock: 8, lowStockThreshold: 3, sku: 'LBB-IPX64', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/smartphones/iphone-x/thumbnail.webp'], shortDesc: '১০০% জেনুইন ও ওয়াটারপ্রুফ চেকড ইউজড iPhone, Face ID সম্পূর্ণ সচল।', warranty: '১৫ দিনের রিপ্লেসমেন্ট + ১ বছরের সার্ভিস', rating: 4.7, sellerCount: 5, isHot: true, isPopular: false, isFeatured: false, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, usedGrading: { grade: 'A+ Mint', batteryHealth: '89% Original', physicalCondition: 'Scratchless 9.5/10', displayCondition: 'True Tone OLED OK', keyboardCondition: 'Face ID 100% Working', testingReport: '3uTools 100% Green' }, specs: { Storage: '64GB', Display: '5.8" Super Retina OLED', Camera: 'Dual 12MP', Battery: '89% Health' }, createdAt: 1730000007000 },
-      { id: 'prod-samsung-tab-s8', name: 'Samsung Galaxy Tab S8 Plus 128GB S-Pen Tablet + Keyboard Cover', brand: 'Samsung', model: 'Tab S8 Plus', category: 'Mobile', price: 52000, oldPrice: 59000, condition: 'Used', stock: 5, lowStockThreshold: 2, sku: 'LBB-TABS8', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/thumbnail.webp'], shortDesc: 'ডিজিটাল নোট, ক্লাস ও গ্রাফিক্স স্কেচিংয়ের জন্য S-Pen সহ প্রিমিয়াম ট্যাব।', warranty: '১৫ দিনের রিপ্লেসমেন্ট গ্যারান্টি', rating: 4.8, sellerCount: 3, isHot: false, isPopular: true, isFeatured: false, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, specs: { RAM: '8GB', Storage: '128GB', Display: '12.4" 120Hz sAMOLED', Accessories: 'Original S-Pen Included' }, createdAt: 1730000006000 },
-      { id: 'prod-airpods-pro-anc', name: 'Apple AirPods Pro Wireless Earbuds with MagSafe Charging Case (ANC)', brand: 'Apple', model: 'AirPods Pro', category: 'Accessories', price: 2450, oldPrice: 3200, condition: 'New', stock: 30, lowStockThreshold: 6, sku: 'LBB-APRO', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/thumbnail.webp'], shortDesc: 'সুপার ক্লিয়ার সাউন্ড, Active Noise Cancellation ও ২৪ ঘণ্টা ব্যাটারি ব্যাকআপ।', warranty: '৬ মাসের রিপ্লেসমেন্ট ওয়ারেন্টি', rating: 4.8, sellerCount: 9, isHot: true, isPopular: true, isFeatured: false, isVisible: true, paymentRule: { mode: 'full_cod', customAdvancePercent: 0 }, specs: { Connectivity: 'Bluetooth 5.3', Feature: 'Active Noise Cancellation', Battery: '24 Hrs with Case', Compatibility: 'Laptop, Android & iOS' }, createdAt: 1730000005000 },
-      { id: 'prod-homepod-speaker', name: 'Mini Smart Hi-Fi Wireless Bluetooth Desktop Speaker for Laptop & Room', brand: 'Apple', model: 'Mini Sound Pod', category: 'Electronics', price: 3490, oldPrice: 4200, condition: 'New', stock: 18, lowStockThreshold: 5, sku: 'LBB-SPKPOD', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/thumbnail.webp'], shortDesc: 'ক্রিস্টাল ক্লিয়ার বেস ও ৩৬০-ডিগ্রি সাউন্ডযুক্ত স্মার্ট ডেস্কটপ স্পিকার।', warranty: '৬ মাসের অফিসিয়াল ওয়ারেন্টি', rating: 4.7, sellerCount: 4, isHot: false, isPopular: true, isFeatured: false, isVisible: true, paymentRule: { mode: 'full_cod', customAdvancePercent: 0 }, specs: { Audio: '360° Spatial Sound', Connectivity: 'Bluetooth / Wi-Fi', Power: '20W USB-C' }, createdAt: 1730000004000 },
-      { id: 'prod-wifi-security-cam', name: 'Smart 360° Full HD Wi-Fi CCTV Security Camera with Night Vision & Two-Way Audio', brand: 'ASUS', model: 'SafeCam 360 Pro', category: 'Security', price: 2290, oldPrice: 2950, condition: 'New', stock: 25, lowStockThreshold: 5, sku: 'LBB-CAM360', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/thumbnail.webp'], shortDesc: 'মোবাইল অ্যাপ দিয়ে পৃথিবীর যেকোনো প্রান্ত থেকে ঘর/অফিস লাইভ দেখুন।', warranty: '১ বছরের সার্ভিস ওয়ারেন্টি', rating: 4.8, sellerCount: 6, isHot: true, isPopular: false, isFeatured: false, isVisible: true, paymentRule: { mode: 'full_cod', customAdvancePercent: 0 }, specs: { Resolution: '1080p Full HD', Rotation: '360° Pan-Tilt', NightVision: 'IR 10m Clear', Storage: 'MicroSD up to 128GB' }, createdAt: 1730000003000 },
-      { id: 'prod-wireless-charger-pad', name: 'Fast 3-in-1 Wireless Charging Pad & Desk Organizer for Home & Office', brand: 'Apple', model: 'AirPower Desk 3in1', category: 'Household', price: 1850, oldPrice: 2400, condition: 'New', stock: 22, lowStockThreshold: 5, sku: 'LBB-HH3IN1', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpower-wireless-charger/thumbnail.webp'], shortDesc: 'একসাথে ফোন, স্মার্টওয়াচ ও ইয়ারবাড চার্জ করার স্মার্ট হোম ও ডেস্ক প্যাড।', warranty: '৬ মাসের রিপ্লেসমেন্ট', rating: 4.6, sellerCount: 4, isHot: false, isPopular: false, isFeatured: false, isVisible: true, paymentRule: { mode: 'full_cod', customAdvancePercent: 0 }, specs: { Output: '15W Fast Wireless', Ports: 'USB-C Input', Protection: 'Over-Heat & Surge Safe' }, createdAt: 1730000002000 },
-      { id: 'prod-car-bike-gps-mount', name: 'Smart Waterproof Car & Bike GPS Mobile Holder + Fast USB Charger Kit', brand: 'Dell', model: 'DriveSafe Mount X', category: 'Car & Bike', price: 1290, oldPrice: 1750, condition: 'New', stock: 35, lowStockThreshold: 6, sku: 'LBB-CBGPS1', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/thumbnail.webp'], shortDesc: 'গাড়ি ও মোটরবাইকের জন্য অ্যান্টি-ভাইব্রেশন লক ও ফাস্ট চার্জিং সাপোর্ট।', warranty: '৬ মাসের রিপ্লেসমেন্ট', rating: 4.7, sellerCount: 5, isHot: false, isPopular: false, isFeatured: false, isVisible: true, paymentRule: { mode: 'full_cod', customAdvancePercent: 0 }, specs: { Material: 'CNC Aluminum + ABS', MountType: '360° Handlebar & Dashboard', Charging: 'QC 3.0 Fast USB' }, createdAt: 1730000001000 }
+      { id: 'prod-iphone-x-64', name: 'Apple iPhone X / XS 64GB Official Mint Condition Smartphone (Factory Unlocked)', brand: 'Apple', model: 'iPhone X', category: 'Mobile', price: 24500, oldPrice: 28000, condition: 'Used', stock: 8, lowStockThreshold: 3, sku: 'LBB-IPX64', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/smartphones/iphone-x/thumbnail.webp'], shortDesc: '১০০% জেনুইন ও ওয়াটারপ্রুফ চেকড ইউজড iPhone, Face ID সম্পূর্ণ সচল।', warranty: '১৫ দিনের রিপ্লেসমেন্ট + ১ বছরের সার্ভিস', rating: 4.7, sellerCount: 5, isHot: true, isPopular: false, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, usedGrading: { grade: 'A+ Mint', batteryHealth: '89% Original', physicalCondition: 'Scratchless 9.5/10', displayCondition: 'True Tone OLED OK', keyboardCondition: 'Face ID 100% Working', testingReport: '3uTools 100% Green' }, specs: { Storage: '64GB', Display: '5.8" Super Retina OLED', Camera: 'Dual 12MP', Battery: '89% Health' }, createdAt: 1730000007000 },
+      { id: 'prod-samsung-tab-s8', name: 'Samsung Galaxy Tab S8 Plus 128GB S-Pen Tablet + Keyboard Cover', brand: 'Samsung', model: 'Tab S8 Plus', category: 'Mobile', price: 52000, oldPrice: 59000, condition: 'Used', stock: 5, lowStockThreshold: 2, sku: 'LBB-TABS8', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/thumbnail.webp'], shortDesc: 'ডিজিটাল নোট, ক্লাস ও গ্রাফিক্স স্কেচিংয়ের জন্য S-Pen সহ প্রিমিয়াম ট্যাব।', warranty: '১৫ দিনের রিপ্লেসমেন্ট গ্যারান্টি', rating: 4.8, sellerCount: 3, isHot: false, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'inherit', customAdvancePercent: 13 }, specs: { RAM: '8GB', Storage: '128GB', Display: '12.4" 120Hz sAMOLED', Accessories: 'Original S-Pen Included' }, createdAt: 1730000006000 },
+      { id: 'prod-airpods-pro-anc', name: 'Apple AirPods Pro Wireless Earbuds with MagSafe Charging Case (ANC)', brand: 'Apple', model: 'AirPods Pro', category: 'Accessories', price: 2450, oldPrice: 3200, condition: 'New', stock: 30, lowStockThreshold: 6, sku: 'LBB-APRO', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/thumbnail.webp'], shortDesc: 'সুপার ক্লিয়ার সাউন্ড, Active Noise Cancellation ও ২৪ ঘণ্টা ব্যাটারি ব্যাকআপ।', warranty: '৬ মাসের রিপ্লেসমেন্ট ওয়ারেন্টি', rating: 4.8, sellerCount: 9, isHot: true, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'full_cod', customAdvancePercent: 0 }, specs: { Connectivity: 'Bluetooth 5.3', Feature: 'Active Noise Cancellation', Battery: '24 Hrs with Case', Compatibility: 'Laptop, Android & iOS' }, createdAt: 1730000005000 },
+      { id: 'prod-homepod-speaker', name: 'Mini Smart Hi-Fi Wireless Bluetooth Desktop Speaker for Laptop & Room', brand: 'Apple', model: 'Mini Sound Pod', category: 'Electronics', price: 3490, oldPrice: 4200, condition: 'New', stock: 18, lowStockThreshold: 5, sku: 'LBB-SPKPOD', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/thumbnail.webp'], shortDesc: 'ক্রিস্টাল ক্লিয়ার বেস ও ৩৬০-ডিগ্রি সাউন্ডযুক্ত স্মার্ট ডেস্কটপ স্পিকার।', warranty: '৬ মাসের অফিসিয়াল ওয়ারেন্টি', rating: 4.7, sellerCount: 4, isHot: false, isPopular: true, isFeatured: true, isVisible: true, paymentRule: { mode: 'full_cod', customAdvancePercent: 0 }, specs: { Audio: '360° Spatial Sound', Connectivity: 'Bluetooth / Wi-Fi', Power: '20W USB-C' }, createdAt: 1730000004000 },
+      { id: 'prod-wifi-security-cam', name: 'Smart 360° Full HD Wi-Fi CCTV Security Camera with Night Vision & Two-Way Audio', brand: 'Hikvision', model: 'SafeCam 360 Pro', category: 'Security', price: 2290, oldPrice: 2950, condition: 'New', stock: 25, lowStockThreshold: 5, sku: 'LBB-CAM360', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/thumbnail.webp'], shortDesc: 'মোবাইল অ্যাপ দিয়ে পৃথিবীর যেকোনো প্রান্ত থেকে ঘর/অফিস লাইভ দেখুন।', warranty: '১ বছরের সার্ভিস ওয়ারেন্টি', rating: 4.8, sellerCount: 6, isHot: true, isPopular: false, isFeatured: true, isVisible: true, paymentRule: { mode: 'full_cod', customAdvancePercent: 0 }, specs: { Resolution: '1080p Full HD', Rotation: '360° Pan-Tilt', NightVision: 'IR 10m Clear', Storage: 'MicroSD up to 128GB' }, createdAt: 1730000003000 },
+      { id: 'prod-wireless-charger-pad', name: 'Fast 3-in-1 Wireless Charging Pad & Desk Organizer for Home & Office', brand: 'Baseus', model: 'AirPower Desk 3in1', category: 'Household', price: 1850, oldPrice: 2400, condition: 'New', stock: 22, lowStockThreshold: 5, sku: 'LBB-HH3IN1', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpower-wireless-charger/thumbnail.webp'], shortDesc: 'একসাথে ফোন, স্মার্টওয়াচ ও ইয়ারবাড চার্জ করার স্মার্ট হোম ও ডেস্ক প্যাড।', warranty: '৬ মাসের রিপ্লেসমেন্ট', rating: 4.6, sellerCount: 4, isHot: false, isPopular: false, isFeatured: true, isVisible: true, paymentRule: { mode: 'full_cod', customAdvancePercent: 0 }, specs: { Output: '15W Fast Wireless', Ports: 'USB-C Input', Protection: 'Over-Heat & Surge Safe' }, createdAt: 1730000002000 },
+      { id: 'prod-car-bike-gps-mount', name: 'Smart Waterproof Car & Bike GPS Mobile Holder + Fast USB Charger Kit', brand: 'Baseus', model: 'DriveSafe Mount X', category: 'Car & Bike', price: 1290, oldPrice: 1750, condition: 'New', stock: 35, lowStockThreshold: 6, sku: 'LBB-CBGPS1', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/thumbnail.webp'], shortDesc: 'গাড়ি ও মোটরবাইকের জন্য অ্যান্টি-ভাইব্রেশন লক ও ফাস্ট চার্জিং সাপোর্ট।', warranty: '৬ মাসের রিপ্লেসমেন্ট', rating: 4.7, sellerCount: 5, isHot: true, isPopular: false, isFeatured: true, isVisible: true, paymentRule: { mode: 'full_cod', customAdvancePercent: 0 }, specs: { Material: 'CNC Aluminum + ABS', MountType: '360° Handlebar & Dashboard', Charging: 'QC 3.0 Fast USB' }, createdAt: 1730000001000 }
     ];
 
     const STORAGE_KEYS = { DB: 'lbb_sandbox_db_v1', PING: 'lbb_sync_ping', THEME: 'lbb_admin_theme_v1', LANG: 'lbb_admin_lang_v1' };
@@ -593,15 +597,24 @@
         try { if (bc) bc.postMessage({ type: 'DB_UPDATED', ts: Date.now() }); } catch (_) {}
       }
     }
-    function getItemKey(x) {
-      return x ? (x.orderId || x.ticketId || x.requestId || x.memberId || x.returnId || x.payoutId || x.vendorId || x.ticketNo || x.id || '') : '';
+    const CATALOG_COLS = new Set(['products','categories','brands','banners','homepageSections','coupons','warehouses']);
+    function stripUndefined(o) { try { return JSON.parse(JSON.stringify(o)); } catch (_) { return o; } }
+    function dedupeBy(list, keyFn) {
+      const m = new Map();
+      (list || []).forEach(it => { const k = keyFn(it); m.set(k ? k : Symbol('x'), it); });
+      return Array.from(m.values());
     }
-    function mergeCollectionArrays(localArr, cloudArr, deletedIds = []) {
+    function getItemKey(x, col) {
+      if (!x) return '';
+      if (col && CATALOG_COLS.has(col)) return x.id || x.code || '';
+      return x.orderId || x.ticketId || x.requestId || x.memberId || x.returnId || x.payoutId || x.vendorId || x.ticketNo || x.id || x.code || '';
+    }
+    function mergeCollectionArrays(localArr, cloudArr, deletedIds = [], col = '') {
       const delSet = new Set(Array.isArray(deletedIds) ? deletedIds : []);
       const map = new Map();
-      (localArr || []).forEach(item => { const k = getItemKey(item); if (k && !delSet.has(k)) map.set(k, item); });
+      (localArr || []).forEach(item => { const k = getItemKey(item, col); if (k && !delSet.has(k)) map.set(k, item); });
       (cloudArr || []).forEach(item => {
-        const k = getItemKey(item);
+        const k = getItemKey(item, col);
         if (!k || delSet.has(k)) return;
         const prev = map.get(k);
         if (!prev || Number(item.updatedAt || item.createdAt || 0) >= Number(prev.updatedAt || prev.createdAt || 0)) {
@@ -609,6 +622,12 @@
         }
       });
       return Array.from(map.values());
+    }
+    function dedupeCatalogState() {
+      state.categories = dedupeBy(state.categories, c => String(c.slug || c.nameEn || c.id || '').toLowerCase());
+      state.brands = dedupeBy(state.brands, b => String(b.name || b.id || '').toLowerCase());
+      state.homepageSections = dedupeBy(state.homepageSections, s => s.sectionKey || s.key || s.id);
+      state.coupons = dedupeBy(state.coupons, c => String(c.code || c.id || '').toUpperCase());
     }
     function syncStateFromSandbox() {
       const db = readSandboxDb();
@@ -642,6 +661,7 @@
       state.sellRequests = (db.sellRequests || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       state.priceAlerts = (db.priceAlerts || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       state.auditLogs = (db.auditLogs || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      dedupeCatalogState();
       try {
         const localAnalytics = JSON.parse(localStorage.getItem('lbb_ai_analytics_v1') || '[]');
         state.aiAnalytics = mergeCollectionArrays(Array.isArray(localAnalytics) ? localAnalytics : [], db.aiAnalytics || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -674,11 +694,11 @@
     }
 
     function mergeWithDefaults(col, fbItems, defaults, deletedIds = []) {
-      const hidden = (state.settings && state.settings.hiddenDefaults && state.settings.hiddenDefaults[col]) || [];
+      const hidden = (col === 'products' || col === 'coupons') ? [] : ((state.settings && state.settings.hiddenDefaults && state.settings.hiddenDefaults[col]) || []);
       const delSet = new Set(Array.isArray(deletedIds) ? deletedIds : []);
       const map = new Map();
       (defaults || []).forEach(d => { if (!hidden.includes(d.id) && !delSet.has(d.id)) map.set(d.id, d); });
-      (fbItems || []).forEach(item => { const k = getItemKey(item); if (k && !hidden.includes(k) && !delSet.has(k)) map.set(k, item); });
+      (fbItems || []).forEach(item => { const k = getItemKey(item, col); if (k && !hidden.includes(k) && !delSet.has(k)) map.set(k, item); });
       return Array.from(map.values());
     }
 
@@ -721,10 +741,10 @@
         if (IS_FIREBASE_CONFIGURED && fbDb) {
           try {
             const db = readSandboxDb();
-            const productsToPush = (db.products || []).slice(0, 50);
+            const productsToPush = (db.products || []).slice(0, 500);
             for (const p of productsToPush) {
               if (!p || !p.id) continue;
-              const ok = await this.tryCloudWrite(() => fbDb.collection('products').doc(String(p.id)).set(p, { merge: true }));
+              const ok = await this.tryCloudWrite(() => fbDb.collection('products').doc(String(p.id)).set(stripUndefined(p), { merge: true }));
               if (!ok && _fbCloudDisabled) break;
             }
             if (!_fbCloudDisabled) {
@@ -774,7 +794,7 @@
         const db = readSandboxDb();
         const raw = this._rawCols;
         const deletedMap = (db.settings && db.settings.deletedIds) || {};
-        const mergeCol = (col, defaults) => mergeWithDefaults(col, mergeCollectionArrays(db[col] || [], raw[col] || [], deletedMap[col]), defaults, deletedMap[col]);
+        const mergeCol = (col, defaults) => mergeWithDefaults(col, mergeCollectionArrays(db[col] || [], raw[col] || [], deletedMap[col], col), defaults, deletedMap[col]);
         state.products = mergeCol('products', DEFAULT_PRODUCTS).map((p, idx) => ({
           ...p,
           images: Array.isArray(p.images) && p.images.length ? p.images.map(u => sanitizeLegacyImgUrl(u, idx)) : [sanitizeLegacyImgUrl('', idx)]
@@ -784,6 +804,7 @@
         state.banners = mergeCol('banners', DEFAULT_BANNERS).map((b, idx) => normalizeBanner(b, idx)).sort((a, b) => (a.order || 0) - (b.order || 0));
         state.homepageSections = mergeCol('homepageSections', DEFAULT_SECTIONS).map(normalizeSection).sort((a, b) => (a.order || 0) - (b.order || 0));
         state.coupons = mergeCol('coupons', DEFAULT_COUPONS).map(normalizeCoupon);
+        dedupeCatalogState();
       },
       attachRealtimeListeners() {
         this._unsubs.forEach(unsub => { try { unsub(); } catch (_) {} });
@@ -796,7 +817,7 @@
             this._rawCols[col] = items;
             const db = readSandboxDb();
             const deletedMap = (db.settings && db.settings.deletedIds) || {};
-            const merged = useMerge ? mergeCollectionArrays(db[col] || [], items, deletedMap[col]) : items;
+            const merged = useMerge ? mergeCollectionArrays(db[col] || [], items, deletedMap[col], col) : items;
             db[col] = merged;
             await writeSandboxDb(db, true);
             setter(sortFn ? merged.slice().sort(sortFn) : merged);
@@ -866,7 +887,7 @@
         };
         const db = readSandboxDb(); db.auditLogs = [entry, ...(db.auditLogs || [])].slice(0, 200);
         await writeSandboxDb(db);
-        await this.tryCloudWrite(() => fbDb.collection('auditLogs').doc(entry.id).set(entry));
+        await this.tryCloudWrite(() => fbDb.collection('auditLogs').doc(entry.id).set(stripUndefined(entry)));
       },
       async upsertDoc(col, id, payload) {
         const isVisTracked = (col === 'products' && Object.prototype.hasOwnProperty.call(payload, 'isVisible'))
@@ -874,11 +895,11 @@
         const isDefaultTracked = isVisTracked && (
           col === 'products' ? DEFAULT_PRODUCTS.some(d => d.id === id) : DEFAULT_COUPONS.some(d => d.id === id)
         );
-        const shouldHideDefault = col === 'products' ? payload.isVisible === false : payload.isActive === false;
+        const shouldHideDefault = false; // Hide/Show শুধু isVisible/isActive দিয়ে; ডিফল্ট আইটেম লিস্ট থেকে উধাও করা হবে না
 
         const db = readSandboxDb();
         const arr = Array.isArray(db[col]) ? db[col] : [];
-        const matchFn = x => x.id === id || x.orderId === id || x.requestId === id || x.memberId === id || x.vendorId === id || x.returnId === id || x.payoutId === id || x.ticketNo === id || x.ticketId === id;
+        const matchFn = CATALOG_COLS.has(col) ? (x => x.id === id) : x => x.id === id || x.orderId === id || x.requestId === id || x.memberId === id || x.vendorId === id || x.returnId === id || x.payoutId === id || x.ticketNo === id || x.ticketId === id;
         const idx = arr.findIndex(matchFn);
         let mergedDoc = payload;
         if (idx >= 0) {
@@ -910,7 +931,7 @@
         await writeSandboxDb(db);
 
         await this.tryCloudWrite(async () => {
-          await fbDb.collection(col).doc(id).set(mergedDoc, { merge: true });
+          await fbDb.collection(col).doc(id).set(stripUndefined(mergedDoc), { merge: true });
           if (nextHiddenDefaults) {
             const hdPayload = { hiddenDefaults: nextHiddenDefaults, settingsUpdatedAt: Date.now(), updatedAt: Date.now() };
             await fbDb.collection('settings').doc('storeConfig').set(hdPayload, { merge: true });
@@ -920,9 +941,9 @@
       },
       async deleteDoc(col, id) {
         const db = readSandboxDb();
-        db[col] = (db[col] || []).filter(x => x.id !== id && x.orderId !== id && x.requestId !== id && x.memberId !== id && x.vendorId !== id && x.returnId !== id && x.payoutId !== id && x.ticketId !== id && x.ticketNo !== id);
+        db[col] = (db[col] || []).filter(x => CATALOG_COLS.has(col) ? x.id !== id : x.id !== id && x.orderId !== id && x.requestId !== id && x.memberId !== id && x.vendorId !== id && x.returnId !== id && x.payoutId !== id && x.ticketId !== id && x.ticketNo !== id);
         if (Array.isArray(this._rawCols[col])) {
-          this._rawCols[col] = this._rawCols[col].filter(x => getItemKey(x) !== id);
+          this._rawCols[col] = this._rawCols[col].filter(x => getItemKey(x, col) !== id);
         }
         const isDefaultItem = [...DEFAULT_PRODUCTS, ...DEFAULT_CATEGORIES, ...DEFAULT_BRANDS, ...DEFAULT_BANNERS, ...DEFAULT_SECTIONS, ...DEFAULT_COUPONS].some(d => d.id === id);
         const hiddenDefaults = { ...((db.settings && db.settings.hiddenDefaults) || {}) };
@@ -949,8 +970,8 @@
         state.settings = merged;
         await writeSandboxDb(db);
         await this.tryCloudWrite(async () => {
-          await fbDb.collection('settings').doc('storeConfig').set(stamped, { merge: true });
-          await fbDb.collection('settings').doc('siteConfig').set(stamped, { merge: true });
+          await fbDb.collection('settings').doc('storeConfig').set(stripUndefined(stamped), { merge: true });
+          await fbDb.collection('settings').doc('siteConfig').set(stripUndefined(stamped), { merge: true });
         });
       },
       async uploadImageFile(file, folder = 'products') {
@@ -2367,6 +2388,7 @@
         sku: document.getElementById('ap-sku').value.trim(),
         warehouseId: document.getElementById('ap-warehouse').value,
         vendorId: document.getElementById('ap-vendor').value,
+        vendorName: ((document.getElementById('ap-vendor').selectedOptions || [])[0] || {}).text || '',
         warranty: document.getElementById('ap-warranty').value.trim(),
         shortDesc: document.getElementById('ap-desc').value.trim(),
         images: imgs.length ? imgs : ['https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/1.webp'],
@@ -2389,7 +2411,7 @@
         isVisible: document.getElementById('ap-visible').checked,
         rating: ed ? (ed.rating || 4.8) : 4.8,
         reviewCount: ed ? (ed.reviewCount || 0) : 0,
-        createdAt: ed ? ed.createdAt : Date.now(),
+        createdAt: ed ? (ed.createdAt || Date.now()) : Date.now(),
         updatedAt: Date.now()
       };
       await AdminService.setDoc('products', id, payload);
@@ -3060,5 +3082,7 @@
     }
     initAdmin();
   </script>
+
+
 </body>
 </html>
