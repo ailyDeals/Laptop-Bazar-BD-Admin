@@ -279,7 +279,7 @@
       { id: 'prod-car-bike-gps-mount', name: 'Smart Waterproof Car & Bike GPS Mobile Holder + Fast USB Charger Kit', brand: 'Dell', model: 'DriveSafe Mount X', category: 'Car & Bike', price: 1290, oldPrice: 1750, condition: 'New', stock: 35, lowStockThreshold: 6, sku: 'LBB-CBGPS1', warehouseId: 'wh-dhaka-main', vendorId: 'platform', vendorName: 'Laptop Bazar BD Official', images: ['https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/thumbnail.webp'], shortDesc: 'গাড়ি ও মোটরবাইকের জন্য অ্যান্টি-ভাইব্রেশন লক ও ফাস্ট চার্জিং সাপোর্ট।', warranty: '৬ মাসের রিপ্লেসমেন্ট', rating: 4.7, sellerCount: 5, isHot: false, isPopular: false, isFeatured: false, isVisible: true, paymentRule: { mode: 'full_cod', customAdvancePercent: 0 }, specs: { Material: 'CNC Aluminum + ABS', MountType: '360° Handlebar & Dashboard', Charging: 'QC 3.0 Fast USB' }, createdAt: 1730000001000 }
     ];
 
-    const STORAGE_KEYS = { DB: 'lbb_sandbox_db_v1', THEME: 'lbb_admin_theme_v1', LANG: 'lbb_admin_lang_v1' };
+    const STORAGE_KEYS = { DB: 'lbb_sandbox_db_v1', PING: 'lbb_sync_ping', THEME: 'lbb_admin_theme_v1', LANG: 'lbb_admin_lang_v1' };
     const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('lbb_realtime_sync') : null;
 
     const state = {
@@ -301,6 +301,9 @@
       adminOrderFilter: 'All', adminOrderSearch: '',
       adminMysteryFilter: 'All', adminMysterySearch: '',
       productSearch: '', productCategoryFilter: 'all',
+      adminProductLimit: 40,
+      cloudSyncStatus: IS_FIREBASE_CONFIGURED ? 'connecting' : 'local_only',
+      cloudSyncNote: '',
       editingProductId: null, editingBannerId: null, editingCategoryId: null, editingBrandId: null,
       editingCouponId: null, editingSectionId: null,
       _pendingRender: false
@@ -339,9 +342,49 @@
     function renderImg(src, alt) {
       return `<img src="${escapeHtml(src || '')}" alt="${escapeHtml(alt || 'Laptop Bazar BD')}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 150%22%3E%3Crect width=%22200%22 height=%22150%22 fill=%22%23f1f5f9%22/%3E%3Crect x=%2255%22 y=%2238%22 width=%2290%22 height=%2258%22 rx=%226%22 fill=%22none%22 stroke=%22%230E9A4D%22 stroke-width=%224%22/%3E%3Cpath d=%22M42 104h116l-8 12H50z%22 fill=%22%23cbd5e1%22/%3E%3C/svg%3E';" class="w-full h-full object-cover" />`;
     }
+    function normalizeMysteryBox(raw) {
+      const mb = raw || {};
+      const prizeStrings = Array.isArray(mb.prizes) && mb.prizes.length
+        ? mb.prizes.map(p => (typeof p === 'string' ? p : (p && p.title ? `${p.badge ? p.badge + ' ' : ''}${p.title}` : ''))).filter(Boolean)
+        : DEFAULT_MYSTERY_BOX.prizes.map(p => (typeof p === 'string' ? p : p.title));
+      return {
+        ...DEFAULT_MYSTERY_BOX,
+        ...mb,
+        title: mb.title || mb.titleBn || DEFAULT_MYSTERY_BOX.titleBn,
+        price: Number(mb.price ?? mb.boxPrice ?? 11),
+        limit: Number(mb.limit ?? mb.totalBoxes ?? 200),
+        prizes: prizeStrings
+      };
+    }
+    function normalizeBanner(b, idx = 0) {
+      return {
+        ...b,
+        title: b.title || b.titleBn || b.titleEn || 'প্রিমিয়াম ল্যাপটপ কালেকশন',
+        subtitle: b.subtitle || b.subtitleBn || b.subtitleEn || '',
+        targetLink: b.targetLink || (b.targetCategory ? `#/category/${b.targetCategory}` : '#/category/Laptop'),
+        imageUrl: sanitizeLegacyImgUrl(b.imageUrl, idx)
+      };
+    }
+    function normalizeSection(s) {
+      const rawKey = s.sectionKey || s.key || 'featured';
+      const sectionKey = rawKey === 'hot' ? 'hot_deals' : rawKey;
+      const enabled = s.enabled !== undefined ? s.enabled !== false : s.isActive !== false;
+      return {
+        ...s,
+        sectionKey,
+        key: s.key || sectionKey,
+        title: s.title || s.titleBn || s.titleEn || sectionKey,
+        enabled,
+        isActive: enabled
+      };
+    }
+    function normalizeCoupon(c) {
+      const active = c.active !== undefined ? c.active !== false : c.isActive !== false;
+      const minSpend = Number(c.minSpend ?? c.minOrderAmount ?? 0);
+      return { ...c, active, isActive: active, minSpend, minOrderAmount: minSpend };
+    }
     function getMysteryBoxConfig() {
-      const mb = (state.settings && state.settings.mysteryBox) || {};
-      return { ...DEFAULT_MYSTERY_BOX, ...mb, prizes: Array.isArray(mb.prizes) && mb.prizes.length ? mb.prizes : DEFAULT_MYSTERY_BOX.prizes.slice() };
+      return normalizeMysteryBox(state.settings && state.settings.mysteryBox);
     }
     function getMembershipConfig() {
       const mc = (state.settings && state.settings.membershipConfig) || {};
@@ -448,10 +491,9 @@
         aiSalesConfig: mergedAi
       };
     }
-    function readSandboxDb() {
-      const raw = localStorage.getItem(STORAGE_KEYS.DB);
-      if (raw) { try { return JSON.parse(raw); } catch (_) {} }
-      const initial = {
+    let _memDb = null;
+    function getEmptyDbShape() {
+      return {
         products: [], categories: DEFAULT_CATEGORIES, brands: DEFAULT_BRANDS, banners: DEFAULT_BANNERS,
         homepageSections: DEFAULT_SECTIONS, warehouses: DEFAULT_WAREHOUSES, coupons: DEFAULT_COUPONS,
         membershipRequests: [], members: [],
@@ -459,23 +501,108 @@
         returns: [], supportTickets: [], notifications: [], users: [], vendors: [], sellerPayouts: [],
         stockLedger: [], deliveries: [], sellRequests: [], priceAlerts: [], auditLogs: []
       };
-      localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(initial));
-      return initial;
     }
-    function writeSandboxDb(nextDb, silent = false) {
-      localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(nextDb));
-      if (!silent && bc) bc.postMessage({ type: 'DB_UPDATED' });
-      if (!silent) syncStateFromSandbox();
+    function safeLocalSet(key, val) {
+      try { localStorage.setItem(key, val); return true; } catch (_) { return false; }
+    }
+    const LbbIdb = {
+      _dbPromise: null,
+      open() {
+        if (this._dbPromise) return this._dbPromise;
+        if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+        this._dbPromise = new Promise((resolve) => {
+          try {
+            const req = indexedDB.open('lbb_unlimited_db_v1', 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains('collections')) db.createObjectStore('collections');
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+        return this._dbPromise;
+      },
+      async loadDb() {
+        const idb = await this.open();
+        if (!idb) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = idb.transaction('collections', 'readonly');
+            const req = tx.objectStore('collections').get('db');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+      },
+      async saveDb(dbObj) {
+        const idb = await this.open();
+        if (!idb) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = idb.transaction('collections', 'readwrite');
+            tx.objectStore('collections').put(dbObj, 'db');
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) { resolve(false); }
+        });
+      }
+    };
+    async function initStorageDb() {
+      const fromIdb = await LbbIdb.loadDb();
+      if (fromIdb && typeof fromIdb === 'object') {
+        _memDb = fromIdb;
+        return _memDb;
+      }
+      let seed = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.DB);
+        if (raw) seed = JSON.parse(raw);
+      } catch (_) {}
+      _memDb = (seed && typeof seed === 'object') ? seed : getEmptyDbShape();
+      await LbbIdb.saveDb(_memDb);
+      return _memDb;
+    }
+    function readSandboxDb() {
+      if (_memDb && typeof _memDb === 'object') return _memDb;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.DB);
+        if (raw) { _memDb = JSON.parse(raw); return _memDb; }
+      } catch (_) {}
+      _memDb = getEmptyDbShape();
+      try {
+        const json = JSON.stringify(_memDb);
+        if (json.length < 2500000) localStorage.setItem(STORAGE_KEYS.DB, json);
+      } catch (_) {}
+      return _memDb;
+    }
+    async function writeSandboxDb(nextDb, silent = false) {
+      _memDb = nextDb;
+      await LbbIdb.saveDb(nextDb);
+      try {
+        const json = JSON.stringify(nextDb);
+        if (json.length < 2500000) {
+          localStorage.setItem(STORAGE_KEYS.DB, json);
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.DB);
+        }
+      } catch (_) {}
+      if (!silent) {
+        syncStateFromSandbox();
+        safeLocalSet(STORAGE_KEYS.PING, String(Date.now()));
+        try { if (bc) bc.postMessage({ type: 'DB_UPDATED', ts: Date.now() }); } catch (_) {}
+      }
     }
     function getItemKey(x) {
       return x ? (x.orderId || x.ticketId || x.requestId || x.memberId || x.returnId || x.payoutId || x.vendorId || x.ticketNo || x.id || '') : '';
     }
-    function mergeCollectionArrays(localArr, cloudArr) {
+    function mergeCollectionArrays(localArr, cloudArr, deletedIds = []) {
+      const delSet = new Set(Array.isArray(deletedIds) ? deletedIds : []);
       const map = new Map();
-      (localArr || []).forEach(item => { const k = getItemKey(item); if (k) map.set(k, item); });
+      (localArr || []).forEach(item => { const k = getItemKey(item); if (k && !delSet.has(k)) map.set(k, item); });
       (cloudArr || []).forEach(item => {
         const k = getItemKey(item);
-        if (!k) return;
+        if (!k || delSet.has(k)) return;
         const prev = map.get(k);
         if (!prev || Number(item.updatedAt || item.createdAt || 0) >= Number(prev.updatedAt || prev.createdAt || 0)) {
           map.set(k, item);
@@ -485,14 +612,18 @@
     }
     function syncStateFromSandbox() {
       const db = readSandboxDb();
+      const deletedMap = (db.settings && db.settings.deletedIds) || {};
       state.settings = mergeSettingsObj(DEFAULT_SETTINGS, db.settings || {});
-      state.products = mergeWithDefaults('products', db.products || [], DEFAULT_PRODUCTS).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      state.categories = mergeWithDefaults('categories', db.categories || [], DEFAULT_CATEGORIES).sort((a, b) => (a.order || 0) - (b.order || 0));
-      state.brands = mergeWithDefaults('brands', db.brands || [], DEFAULT_BRANDS).sort((a, b) => (a.order || 0) - (b.order || 0));
-      state.banners = mergeWithDefaults('banners', db.banners || [], DEFAULT_BANNERS).sort((a, b) => (a.order || 0) - (b.order || 0));
-      state.homepageSections = mergeWithDefaults('homepageSections', db.homepageSections || [], DEFAULT_SECTIONS).sort((a, b) => (a.order || 0) - (b.order || 0));
+      state.products = mergeWithDefaults('products', db.products || [], DEFAULT_PRODUCTS, deletedMap.products).map((p, idx) => ({
+        ...p,
+        images: Array.isArray(p.images) && p.images.length ? p.images.map(u => sanitizeLegacyImgUrl(u, idx)) : [sanitizeLegacyImgUrl('', idx)]
+      })).sort((a, b) => Number(b.createdAt || b.updatedAt || 0) - Number(a.createdAt || a.updatedAt || 0));
+      state.categories = mergeWithDefaults('categories', db.categories || [], DEFAULT_CATEGORIES, deletedMap.categories).sort((a, b) => (a.order || 0) - (b.order || 0));
+      state.brands = mergeWithDefaults('brands', db.brands || [], DEFAULT_BRANDS, deletedMap.brands).sort((a, b) => (a.order || 0) - (b.order || 0));
+      state.banners = mergeWithDefaults('banners', db.banners || [], DEFAULT_BANNERS, deletedMap.banners).map((b, idx) => normalizeBanner(b, idx)).sort((a, b) => (a.order || 0) - (b.order || 0));
+      state.homepageSections = mergeWithDefaults('homepageSections', db.homepageSections || [], DEFAULT_SECTIONS, deletedMap.homepageSections).map(normalizeSection).sort((a, b) => (a.order || 0) - (b.order || 0));
       state.warehouses = (db.warehouses && db.warehouses.length ? db.warehouses : DEFAULT_WAREHOUSES).slice();
-      state.coupons = mergeWithDefaults('coupons', db.coupons || [], DEFAULT_COUPONS);
+      state.coupons = mergeWithDefaults('coupons', db.coupons || [], DEFAULT_COUPONS, deletedMap.coupons).map(normalizeCoupon);
       state.membershipRequests = (db.membershipRequests || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       state.members = (db.members || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       state.orders = (db.orders || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -520,7 +651,7 @@
       scheduleAdminRender();
     }
 
-    function compressImageToDataUrl(file, maxWidth = 800, quality = 0.72) {
+    function compressImageToDataUrl(file, maxWidth = 720, quality = 0.72) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -542,34 +673,87 @@
       });
     }
 
-    function mergeWithDefaults(col, fbItems, defaults) {
+    function mergeWithDefaults(col, fbItems, defaults, deletedIds = []) {
       const hidden = (state.settings && state.settings.hiddenDefaults && state.settings.hiddenDefaults[col]) || [];
+      const delSet = new Set(Array.isArray(deletedIds) ? deletedIds : []);
       const map = new Map();
-      (defaults || []).forEach(d => { if (!hidden.includes(d.id)) map.set(d.id, d); });
-      (fbItems || []).forEach(item => { map.set(item.id, item); });
+      (defaults || []).forEach(d => { if (!hidden.includes(d.id) && !delSet.has(d.id)) map.set(d.id, d); });
+      (fbItems || []).forEach(item => { const k = getItemKey(item); if (k && !hidden.includes(k) && !delSet.has(k)) map.set(k, item); });
       return Array.from(map.values());
     }
 
     const AdminService = {
       _unsubs: [],
       _rawCols: {},
+      _cloudNoticeShown: false,
       async tryCloudWrite(fn) {
-        if (!IS_FIREBASE_CONFIGURED || !fbDb || _fbCloudDisabled) return;
+        if (!IS_FIREBASE_CONFIGURED || !fbDb || _fbCloudDisabled) return false;
         try {
-          await withTimeout(fn(), 3000);
+          await withTimeout(fn(), 8000);
+          state.cloudSyncStatus = 'connected';
+          state.cloudSyncNote = '';
+          return true;
         } catch (err) {
           const code = String((err && err.code) || '');
           const msg = String((err && err.message) || '');
-          if (code === 'not-found' || code === 'permission-denied' || msg.includes('does not exist')) {
+          if (code === 'not-found' || code === 'permission-denied' || code === 'unauthenticated' || msg.includes('does not exist')) {
             _fbCloudDisabled = true;
+            state.cloudSyncStatus = 'blocked';
+            state.cloudSyncNote = code || msg;
+            if (!this._cloudNoticeShown) {
+              this._cloudNoticeShown = true;
+              showToast('⚠️ Firebase Rules/ক্লাউড পারমিশন ব্লকড — তবে আনলিমিটেড প্রোডাক্ট IndexedDB-তে সেভ হয়েছে ও ব্রাউজারে লাইভ সিঙ্ক হচ্ছে!', 'info');
+            }
+          } else {
+            state.cloudSyncStatus = 'local_fallback';
+            state.cloudSyncNote = msg || code || 'timeout';
           }
           console.warn('Firestore background sync fallback:', msg || code);
+          scheduleAdminRender();
+          return false;
+        }
+      },
+      async syncNow() {
+        _fbCloudDisabled = false;
+        this._cloudNoticeShown = false;
+        state.cloudSyncStatus = 'connecting';
+        renderAdmin();
+        if (IS_FIREBASE_CONFIGURED && fbDb) {
+          try {
+            const db = readSandboxDb();
+            const productsToPush = (db.products || []).slice(0, 50);
+            for (const p of productsToPush) {
+              if (!p || !p.id) continue;
+              const ok = await this.tryCloudWrite(() => fbDb.collection('products').doc(String(p.id)).set(p, { merge: true }));
+              if (!ok && _fbCloudDisabled) break;
+            }
+            if (!_fbCloudDisabled) {
+              this.attachRealtimeListeners();
+              showToast('ক্লাউড + IndexedDB রিয়েল-টাইম সিঙ্ক সক্রিয় আছে ✓', 'success');
+            }
+          } catch (_) {}
+        } else {
+          state.cloudSyncStatus = 'local_only';
+          renderAdmin();
         }
       },
       async init() {
+        await initStorageDb();
         syncStateFromSandbox();
-        if (bc) bc.onmessage = (ev) => { if (ev.data && (ev.data.type === 'DB_UPDATED' || ev.data.type === 'db_updated')) syncStateFromSandbox(); };
-        window.addEventListener('storage', (ev) => { if (ev.key === STORAGE_KEYS.DB) syncStateFromSandbox(); });
+        if (bc) {
+          bc.onmessage = async (ev) => {
+            if (ev.data && (ev.data.type === 'DB_UPDATED' || ev.data.type === 'db_updated')) {
+              await initStorageDb();
+              syncStateFromSandbox();
+            }
+          };
+        }
+        window.addEventListener('storage', async (ev) => {
+          if (ev.key === STORAGE_KEYS.DB || ev.key === STORAGE_KEYS.PING) {
+            await initStorageDb();
+            syncStateFromSandbox();
+          }
+        });
         refreshAiServerStatus();
 
         if (IS_FIREBASE_CONFIGURED && typeof firebase !== 'undefined') {
@@ -581,6 +765,7 @@
             try { fbStorage = firebase.storage(); if (fbStorage.setMaxUploadRetryTime) fbStorage.setMaxUploadRetryTime(4500); } catch (_) {}
             this.attachRealtimeListeners();
           } catch (err) {
+            state.cloudSyncStatus = 'local_fallback';
             console.warn('Firebase init fallback:', err && err.message);
           }
         }
@@ -588,37 +773,43 @@
       applyMergedCollections() {
         const db = readSandboxDb();
         const raw = this._rawCols;
-        const mergeCol = (col, defaults) => mergeWithDefaults(col, mergeCollectionArrays(db[col] || [], raw[col] || []), defaults);
+        const deletedMap = (db.settings && db.settings.deletedIds) || {};
+        const mergeCol = (col, defaults) => mergeWithDefaults(col, mergeCollectionArrays(db[col] || [], raw[col] || [], deletedMap[col]), defaults, deletedMap[col]);
         state.products = mergeCol('products', DEFAULT_PRODUCTS).map((p, idx) => ({
           ...p,
           images: Array.isArray(p.images) && p.images.length ? p.images.map(u => sanitizeLegacyImgUrl(u, idx)) : [sanitizeLegacyImgUrl('', idx)]
-        })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        })).sort((a, b) => Number(b.createdAt || b.updatedAt || 0) - Number(a.createdAt || a.updatedAt || 0));
         state.categories = mergeCol('categories', DEFAULT_CATEGORIES).sort((a, b) => (a.order || 0) - (b.order || 0));
         state.brands = mergeCol('brands', DEFAULT_BRANDS).sort((a, b) => (a.order || 0) - (b.order || 0));
-        state.banners = mergeCol('banners', DEFAULT_BANNERS).map((b, idx) => ({
-          ...b,
-          imageUrl: sanitizeLegacyImgUrl(b.imageUrl, idx)
-        })).sort((a, b) => (a.order || 0) - (b.order || 0));
-        state.homepageSections = mergeCol('homepageSections', DEFAULT_SECTIONS).sort((a, b) => (a.order || 0) - (b.order || 0));
-        state.coupons = mergeCol('coupons', DEFAULT_COUPONS);
+        state.banners = mergeCol('banners', DEFAULT_BANNERS).map((b, idx) => normalizeBanner(b, idx)).sort((a, b) => (a.order || 0) - (b.order || 0));
+        state.homepageSections = mergeCol('homepageSections', DEFAULT_SECTIONS).map(normalizeSection).sort((a, b) => (a.order || 0) - (b.order || 0));
+        state.coupons = mergeCol('coupons', DEFAULT_COUPONS).map(normalizeCoupon);
       },
       attachRealtimeListeners() {
         this._unsubs.forEach(unsub => { try { unsub(); } catch (_) {} });
         this._unsubs = [];
         const sub = (col, setter, sortFn, useMerge = false) => {
-          const unsub = fbDb.collection(col).onSnapshot(snap => {
+          const unsub = fbDb.collection(col).onSnapshot(async snap => {
             if (snap.metadata && snap.metadata.fromCache && snap.empty) return;
+            state.cloudSyncStatus = 'connected';
             const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
             this._rawCols[col] = items;
             const db = readSandboxDb();
-            const merged = useMerge ? mergeCollectionArrays(db[col] || [], items) : items;
+            const deletedMap = (db.settings && db.settings.deletedIds) || {};
+            const merged = useMerge ? mergeCollectionArrays(db[col] || [], items, deletedMap[col]) : items;
             db[col] = merged;
-            writeSandboxDb(db, true);
+            await writeSandboxDb(db, true);
             setter(sortFn ? merged.slice().sort(sortFn) : merged);
             scheduleAdminRender();
           }, (err) => {
             const code = String((err && err.code) || '');
-            if (code === 'not-found' || code === 'permission-denied') _fbCloudDisabled = true;
+            if (code === 'not-found' || code === 'permission-denied' || code === 'unauthenticated') {
+              _fbCloudDisabled = true;
+              state.cloudSyncStatus = 'blocked';
+            } else {
+              state.cloudSyncStatus = 'local_fallback';
+            }
+            scheduleAdminRender();
           });
           this._unsubs.push(unsub);
         };
@@ -647,7 +838,7 @@
         sub('priceAlerts', v => { state.priceAlerts = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
         sub('auditLogs', v => { state.auditLogs = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
         sub('aiAnalytics', v => { state.aiAnalytics = v; }, (a, b) => (b.createdAt || 0) - (a.createdAt || 0), true);
-        const unsubSettings = fbDb.collection('settings').doc('storeConfig').onSnapshot(docSnap => {
+        const onSettingsSnap = async docSnap => {
           if (!docSnap.exists || (docSnap.metadata && docSnap.metadata.fromCache)) return;
           const cloudSettings = docSnap.data() || {};
           const db = readSandboxDb();
@@ -657,12 +848,13 @@
             const merged = mergeSettingsObj(db.settings || DEFAULT_SETTINGS, cloudSettings);
             db.settings = merged;
             state.settings = merged;
-            writeSandboxDb(db, true);
+            await writeSandboxDb(db, true);
             this.applyMergedCollections();
             scheduleAdminRender();
           }
-        }, () => {});
-        this._unsubs.push(unsubSettings);
+        };
+        this._unsubs.push(fbDb.collection('settings').doc('storeConfig').onSnapshot(onSettingsSnap, () => {}));
+        this._unsubs.push(fbDb.collection('settings').doc('siteConfig').onSnapshot(onSettingsSnap, () => {}));
       },
       async logAudit(action, module, targetId, details = {}) {
         const entry = {
@@ -672,7 +864,8 @@
           actorRole: 'admin',
           details, createdAt: Date.now()
         };
-        const db = readSandboxDb(); db.auditLogs = [entry, ...(db.auditLogs || [])].slice(0, 200); writeSandboxDb(db);
+        const db = readSandboxDb(); db.auditLogs = [entry, ...(db.auditLogs || [])].slice(0, 200);
+        await writeSandboxDb(db);
         await this.tryCloudWrite(() => fbDb.collection('auditLogs').doc(entry.id).set(entry));
       },
       async upsertDoc(col, id, payload) {
@@ -698,6 +891,12 @@
           arr.unshift(mergedDoc);
         }
         db[col] = arr;
+        // Remove id from deletedIds if re-created
+        const deletedIds = { ...((db.settings && db.settings.deletedIds) || {}) };
+        if (Array.isArray(deletedIds[col]) && deletedIds[col].includes(id)) {
+          deletedIds[col] = deletedIds[col].filter(x => x !== id);
+          db.settings = mergeSettingsObj(db.settings || DEFAULT_SETTINGS, { deletedIds, settingsUpdatedAt: Date.now() });
+        }
         let nextHiddenDefaults = null;
         if (isDefaultTracked) {
           const hiddenDefaults = { ...((db.settings && db.settings.hiddenDefaults) || {}) };
@@ -708,7 +907,7 @@
           db.settings = mergeSettingsObj(db.settings || DEFAULT_SETTINGS, { hiddenDefaults, settingsUpdatedAt: Date.now() });
           nextHiddenDefaults = hiddenDefaults;
         }
-        writeSandboxDb(db);
+        await writeSandboxDb(db);
 
         await this.tryCloudWrite(async () => {
           await fbDb.collection(col).doc(id).set(mergedDoc, { merge: true });
@@ -722,23 +921,24 @@
       async deleteDoc(col, id) {
         const db = readSandboxDb();
         db[col] = (db[col] || []).filter(x => x.id !== id && x.orderId !== id && x.requestId !== id && x.memberId !== id && x.vendorId !== id && x.returnId !== id && x.payoutId !== id && x.ticketId !== id && x.ticketNo !== id);
-        const isDefaultItem = [...DEFAULT_PRODUCTS, ...DEFAULT_CATEGORIES, ...DEFAULT_BRANDS, ...DEFAULT_BANNERS, ...DEFAULT_SECTIONS, ...DEFAULT_COUPONS].some(d => d.id === id);
-        let nextHiddenDefaults = null;
-        if (isDefaultItem) {
-          const hiddenDefaults = { ...((db.settings && db.settings.hiddenDefaults) || {}) };
-          hiddenDefaults[col] = Array.from(new Set([...(hiddenDefaults[col] || []), id]));
-          db.settings = mergeSettingsObj(db.settings || DEFAULT_SETTINGS, { hiddenDefaults, settingsUpdatedAt: Date.now() });
-          nextHiddenDefaults = hiddenDefaults;
+        if (Array.isArray(this._rawCols[col])) {
+          this._rawCols[col] = this._rawCols[col].filter(x => getItemKey(x) !== id);
         }
-        writeSandboxDb(db);
+        const isDefaultItem = [...DEFAULT_PRODUCTS, ...DEFAULT_CATEGORIES, ...DEFAULT_BRANDS, ...DEFAULT_BANNERS, ...DEFAULT_SECTIONS, ...DEFAULT_COUPONS].some(d => d.id === id);
+        const hiddenDefaults = { ...((db.settings && db.settings.hiddenDefaults) || {}) };
+        if (isDefaultItem) {
+          hiddenDefaults[col] = Array.from(new Set([...(hiddenDefaults[col] || []), id]));
+        }
+        const deletedIds = { ...((db.settings && db.settings.deletedIds) || {}) };
+        deletedIds[col] = Array.from(new Set([...(deletedIds[col] || []), id]));
+        db.settings = mergeSettingsObj(db.settings || DEFAULT_SETTINGS, { hiddenDefaults, deletedIds, settingsUpdatedAt: Date.now() });
+        await writeSandboxDb(db);
 
         await this.tryCloudWrite(async () => {
           await fbDb.collection(col).doc(id).delete();
-          if (nextHiddenDefaults) {
-            const hdPayload = { hiddenDefaults: nextHiddenDefaults, settingsUpdatedAt: Date.now(), updatedAt: Date.now() };
-            await fbDb.collection('settings').doc('storeConfig').set(hdPayload, { merge: true });
-            await fbDb.collection('settings').doc('siteConfig').set(hdPayload, { merge: true });
-          }
+          const hdPayload = { hiddenDefaults, deletedIds, settingsUpdatedAt: Date.now(), updatedAt: Date.now() };
+          await fbDb.collection('settings').doc('storeConfig').set(hdPayload, { merge: true });
+          await fbDb.collection('settings').doc('siteConfig').set(hdPayload, { merge: true });
         });
       },
       async saveSettings(next) {
@@ -747,7 +947,7 @@
         const merged = mergeSettingsObj(db.settings || DEFAULT_SETTINGS, stamped);
         db.settings = merged;
         state.settings = merged;
-        writeSandboxDb(db);
+        await writeSandboxDb(db);
         await this.tryCloudWrite(async () => {
           await fbDb.collection('settings').doc('storeConfig').set(stamped, { merge: true });
           await fbDb.collection('settings').doc('siteConfig').set(stamped, { merge: true });
@@ -758,11 +958,11 @@
         if (IS_FIREBASE_CONFIGURED && fbStorage && !_fbCloudDisabled) {
           try {
             const ref = fbStorage.ref().child(`${folder}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '')}`);
-            await withTimeout(ref.put(file), 4500);
-            return await withTimeout(ref.getDownloadURL(), 2500);
+            await withTimeout(ref.put(file), 6000);
+            return await withTimeout(ref.getDownloadURL(), 3500);
           } catch (_) {}
         }
-        return await compressImageToDataUrl(file, 640, 0.72);
+        return await compressImageToDataUrl(file, 720, 0.72);
       },
       async setDoc(col, docId, payload) {
         if (col === 'settings') return await this.saveSettings(payload);
@@ -918,6 +1118,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="AdminService.syncNow()" title="${escapeHtml(state.cloudSyncNote || 'রিয়েল-টাইম সিঙ্ক স্ট্যাটাস (ক্লিক করে রি-সিঙ্ক করুন)')}" class="h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg border text-[11px] font-bold whitespace-nowrap ${state.cloudSyncStatus === 'connected' ? 'border-emerald-300 bg-emerald-50 text-[#0E9A4D] dark:bg-emerald-950/50 dark:border-emerald-800' : state.cloudSyncStatus === 'blocked' ? 'border-amber-300 bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:border-amber-800' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">${state.cloudSyncStatus === 'connected' ? '🟢 Live + IDB' : state.cloudSyncStatus === 'blocked' ? '🟡 IDB Unlimited ↻' : '🔄 Sync'}</button>
                 ${totalActionAlerts > 0 ? `<button type="button" onclick="state.adminTab='orders'; renderAdmin();" class="h-8 sm:h-9 px-2.5 rounded-lg bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-800 text-[#EA580C] dark:text-orange-300 text-xs font-bold whitespace-nowrap">🔔 ${totalActionAlerts} পেন্ডিং</button>` : ''}
                 <button type="button" onclick="toggleTheme()" class="h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold whitespace-nowrap">${state.theme === 'dark' ? '☀' : '🌙'}<span class="hidden sm:inline"> ${state.theme === 'dark' ? 'Light' : 'Dark'}</span></button>
                 <button type="button" onclick="toggleLanguage()" class="h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold whitespace-nowrap">${state.lang === 'bn' ? 'BN' : 'EN'}</button>
@@ -1012,7 +1213,9 @@
     }
     function renderAdminProductsListHtml(filteredProducts) {
       if (!filteredProducts.length) return `<div class="p-8 text-center text-xs text-slate-500">কোনো পণ্য পাওয়া যায়নি।</div>`;
-      return filteredProducts.map(p => `
+      const limit = Number(state.adminProductLimit || 40);
+      const shown = filteredProducts.slice(0, limit);
+      const rowsHtml = shown.map(p => `
         <div class="p-3.5 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40">
           <div class="w-14 h-12 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0">${renderImg((p.images && p.images[0]) || '', p.name)}</div>
           <div class="flex-1 min-w-0">
@@ -1026,6 +1229,10 @@
           </div>
         </div>
       `).join('');
+      const moreHtml = filteredProducts.length > shown.length
+        ? `<div class="p-3 text-center bg-slate-50 dark:bg-slate-800/40"><button type="button" onclick="state.adminProductLimit=(state.adminProductLimit||40)+40; updateAdminProductsOnly();" class="px-4 py-2 rounded-lg bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold">আরও লোড করুন (${filteredProducts.length - shown.length} টি বাকি)</button></div>`
+        : '';
+      return rowsHtml + moreHtml;
     }
     function updateAdminProductsOnly() {
       const filtered = getFilteredAdminProducts();
@@ -1126,11 +1333,14 @@
                 <div id="ap-specs-container" class="space-y-1.5">${specEntries.map(([k, v]) => `<div class="flex gap-1.5 ap-spec-row"><input type="text" class="ap-spec-k w-1/3 h-8 px-2 rounded border dark:border-slate-700 dark:bg-slate-800 text-xs" value="${escapeHtml(k)}" /><input type="text" class="ap-spec-v flex-1 h-8 px-2 rounded border dark:border-slate-700 dark:bg-slate-800 text-xs" value="${escapeHtml(v)}" /><button type="button" onclick="this.parentElement.remove()" class="px-2 text-red-500 text-xs">✕</button></div>`).join('')}</div>
               </div>
 
-              <div class="flex flex-wrap gap-4 pt-1 text-xs font-medium">
-                <label class="flex items-center gap-1.5"><input type="checkbox" id="ap-hot" ${ed && ed.isHot ? 'checked' : ''} /> Hot</label>
-                <label class="flex items-center gap-1.5"><input type="checkbox" id="ap-popular" ${ed && ed.isPopular ? 'checked' : ''} /> Popular</label>
-                <label class="flex items-center gap-1.5"><input type="checkbox" id="ap-featured" ${!ed || ed.isFeatured ? 'checked' : ''} /> Featured</label>
-                <label class="flex items-center gap-1.5"><input type="checkbox" id="ap-visible" ${!ed || ed.isVisible !== false ? 'checked' : ''} /> Show</label>
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 space-y-1.5">
+                <p class="text-[11px] font-bold text-[#0E9A4D]">হোমপেজ সেকশন ও ভিজিবিলিটি (যে সেকশনে দেখাতে চান টিক দিন)</p>
+                <div class="flex flex-wrap gap-4 text-xs font-medium">
+                  <label class="flex items-center gap-1.5"><input type="checkbox" id="ap-hot" ${ed && ed.isHot ? 'checked' : ''} /> Hot ডিলস</label>
+                  <label class="flex items-center gap-1.5"><input type="checkbox" id="ap-popular" ${ed && ed.isPopular ? 'checked' : ''} /> Popular (জনপ্রিয়)</label>
+                  <label class="flex items-center gap-1.5"><input type="checkbox" id="ap-featured" ${!ed || ed.isFeatured ? 'checked' : ''} /> Featured (নির্বাচিত)</label>
+                  <label class="flex items-center gap-1.5"><input type="checkbox" id="ap-visible" ${!ed || ed.isVisible !== false ? 'checked' : ''} /> Show (স্টোরে দেখাবে)</label>
+                </div>
               </div>
               <button type="submit" class="w-full h-10 rounded-lg bg-[#0E9A4D] hover:bg-[#0A7A3C] text-white font-bold text-sm">${ed ? 'পরিবর্তন সেভ করুন' : 'পণ্য যোগ করুন'}</button>
             </form>
@@ -1623,7 +1833,7 @@
       if (el) el.innerHTML = renderAdminMysteryListHtml();
     }
     function renderMysteryBoxAdminTab(cardCls) {
-      const mb = state.settings.mysteryBox || DEFAULT_SETTINGS.mysteryBox;
+      const mb = getMysteryBoxConfig();
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div class="lg:col-span-4 ${cardCls} p-5 space-y-3">
@@ -1783,13 +1993,27 @@
 
     function renderReportsTab(cardCls) {
       return `
-        <div class="${cardCls} p-6 space-y-4">
-          <h2 class="font-bold text-base">রিপোর্ট ও CSV এক্সপোর্ট</h2>
-          <p class="text-xs text-slate-500">অ্যাকাউন্টিং ও ব্যাকআপের জন্য এক ক্লিকে CSV ফাইল ডাউনলোড করুন।</p>
-          <div class="flex flex-wrap gap-3 text-xs">
-            <button onclick="exportOrdersCsv()" class="h-10 px-4 rounded-lg bg-[#0E9A4D] text-white font-bold">📥 Orders CSV (${state.orders.length})</button>
-            <button onclick="exportProductsCsv()" class="h-10 px-4 rounded-lg bg-slate-900 dark:bg-slate-700 text-white font-bold">📥 Products CSV (${state.products.length})</button>
-            <button onclick="exportMembersCsv()" class="h-10 px-4 rounded-lg bg-amber-600 text-white font-bold">📥 VIP Members CSV (${state.members.length})</button>
+        <div class="space-y-5">
+          <div class="${cardCls} p-6 space-y-4">
+            <h2 class="font-bold text-base">রিপোর্ট ও CSV এক্সপোর্ট</h2>
+            <p class="text-xs text-slate-500">অ্যাকাউন্টিং ও ব্যাকআপের জন্য এক ক্লিকে CSV ফাইল ডাউনলোড করুন।</p>
+            <div class="flex flex-wrap gap-3 text-xs">
+              <button onclick="exportOrdersCsv()" class="h-10 px-4 rounded-lg bg-[#0E9A4D] text-white font-bold">📥 Orders CSV (${state.orders.length})</button>
+              <button onclick="exportProductsCsv()" class="h-10 px-4 rounded-lg bg-slate-900 dark:bg-slate-700 text-white font-bold">📥 Products CSV (${state.products.length})</button>
+              <button onclick="exportMembersCsv()" class="h-10 px-4 rounded-lg bg-amber-600 text-white font-bold">📥 VIP Members CSV (${state.members.length})</button>
+            </div>
+          </div>
+
+          <div class="${cardCls} p-6 space-y-4">
+            <h2 class="font-bold text-base">আনলিমিটেড ডাটাবেজ ব্যাকআপ ও রিস্টোর (JSON Backup / Import)</h2>
+            <p class="text-xs text-slate-500">সব পণ্য, ছবি, অর্ডার, মেম্বার ও সেটিংস একবারে .json ফাইল হিসেবে ব্যাকআপ রাখুন অথবা অন্য ডিভাইসে ইমপোর্ট করুন।</p>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <button type="button" onclick="exportFullBackupJson()" class="h-10 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">💾 পূর্ণ ডাটাবেজ ব্যাকআপ (.json)</button>
+              <label class="h-10 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 font-bold inline-flex items-center cursor-pointer">
+                <span>📂 JSON ব্যাকআপ ইমপোর্ট</span>
+                <input type="file" accept=".json,application/json" onchange="importFullBackupJson(this)" class="hidden" />
+              </label>
+            </div>
           </div>
         </div>
       `;
@@ -2676,7 +2900,7 @@
     async function handleAdminSaveSection(id, enabled) {
       const s = state.homepageSections.find(x => x.id === id);
       if (!s) return;
-      await AdminService.setDoc('homepageSections', id, { ...s, enabled });
+      await AdminService.setDoc('homepageSections', id, { ...s, enabled, isActive: enabled });
       showToast('হোমপেজ সেকশন আপডেট হয়েছে', 'info');
       renderAdmin();
     }
@@ -2790,6 +3014,40 @@
         ['CardNumber', 'Name', 'Phone', 'Status', 'CardPrice', 'ExpiresAt'],
         ...state.members.map(m => [m.cardNumber, m.name, m.phone, m.status, m.cardPrice, m.expiresAt ? new Date(m.expiresAt).toISOString() : ''])
       ]);
+    }
+    function exportFullBackupJson() {
+      const db = readSandboxDb();
+      const json = JSON.stringify(db, null, 2);
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `laptop-bazar-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('সম্পূর্ণ ডাটাবেজ ব্যাকআপ ডাউনলোড হয়েছে', 'success');
+    }
+    async function importFullBackupJson(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      setLoading(true, 'ব্যাকআপ ইমপোর্ট হচ্ছে...');
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.products)) {
+          showToast('সঠিক Laptop Bazar ব্যাকআপ JSON ফাইল দিন', 'error');
+          return;
+        }
+        await writeSandboxDb(parsed);
+        showToast(`ইমপোর্ট সফল! মোট পণ্য: ${state.products.length} টি`, 'success');
+      } catch (_) {
+        showToast('ফাইল পড়া যায়নি (সঠিক JSON ফাইল নয়)', 'error');
+      } finally {
+        setLoading(false);
+        input.value = '';
+      }
     }
 
     async function initAdmin() {
